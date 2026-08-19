@@ -1,6 +1,6 @@
 <navbar title="" icon-color="#1A2244"></navbar>
 
-<view class="container" style="padding-top:{{navbarHeight + 24}}px;">
+<view class="container" style="padding-top:{{navBarHeight + 24}}px;">
   <view class="row between center">
     <view class="title">宠友关系</view>
     <view class="spark">✦</view>
@@ -24,7 +24,7 @@
             <block wx:if="{{item.avatar}}">
               <image class="avatar-img" src="{{item.avatar}}" mode="aspectFill"></image>
             </block>
-            <block wx:else>{{item.emoji}}</block>
+            <image wx:else class="avatar-img" src="/assets/illustrations/cyber-cat.png" mode="aspectFill"></image>
           </view>
           <view class="n-name">{{item.name}}</view>
           <view class="n-intimacy">❤ {{item.intimacy}}</view>
@@ -33,10 +33,7 @@
       </block>
       <view class="node center-node">
         <view class="avatar c">
-          <block wx:if="{{pet && pet.avatar}}">
-            <image class="avatar-img" src="{{pet.avatar}}" mode="aspectFill"></image>
-          </block>
-          <block wx:else>🤖</block>
+          <image class="avatar-img" src="{{(pet && (pet.digitalAvatar || pet.avatar)) || '/assets/illustrations/cyber-cat.png'}}" mode="aspectFill"></image>
         </view>
         <view class="n-name">{{pet.name}}</view>
       </view>
@@ -57,14 +54,11 @@
         <block wx:if="{{best.friendAvatar}}">
           <image class="pair-avatar-img" src="{{best.friendAvatar}}" mode="aspectFill"></image>
         </block>
-        <block wx:else>🐾</block>
+        <image wx:else class="pair-avatar-img" src="/assets/illustrations/cyber-cat.png" mode="aspectFill"></image>
       </view>
       <view class="x">×</view>
       <view class="pair-avatar pb">
-        <block wx:if="{{pet && pet.avatar}}">
-          <image class="pair-avatar-img" src="{{pet.avatar}}" mode="aspectFill"></image>
-        </block>
-        <block wx:else>🤖</block>
+        <image class="pair-avatar-img" src="{{(pet && (pet.digitalAvatar || pet.avatar)) || '/assets/illustrations/cyber-cat.png'}}" mode="aspectFill"></image>
       </view>
     </view>
     <view class="share-list">
@@ -84,5 +78,5 @@
     <text class="arrow-r">›</text>
   </button>
 
-  <view class="foot-tip">🔒 宠物的关系与行为由 AI 驱动，真实独特</view>
+  <view class="foot-tip">宠物关系只由自主事件形成，进入场景不会增加亲密度</view>
 </view>

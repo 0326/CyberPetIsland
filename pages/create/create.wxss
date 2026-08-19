@@ -90,6 +90,17 @@
 .trait-name { font-size: 26rpx; color: #1A2244; font-weight: 500; }
 .trait-val { font-size: 24rpx; color: #2C7BFF; font-weight: 700; }
 
+.privacy-card {
+  padding: 26rpx 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+.privacy-copy { flex: 1; }
+.privacy-title { color: #1A2244; font-size: 27rpx; font-weight: 650; }
+.privacy-desc { margin-top: 6rpx; color: #7A86A6; font-size: 22rpx; line-height: 1.55; }
+
 .preview {
   margin-top: 32rpx;
   padding: 32rpx;

@@ -6,6 +6,7 @@
     "minified": true,
     "uglifyFileName": false,
     "enhance": true,
+    "skylineRenderEnable": true,
     "packNpmRelationList": [],
     "babelSetting": {
       "ignore": [],
@@ -17,7 +18,24 @@
   "compileType": "miniprogram",
   "simulatorPluginLibVersion": {},
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "docs"
+      },
+      {
+        "type": "folder",
+        "value": "tests"
+      },
+      {
+        "type": "folder",
+        "value": ".agents"
+      },
+      {
+        "type": "file",
+        "value": "cloudbaserc.example.json"
+      }
+    ],
     "include": []
   },
   "appid": "wx86eef5651eea1ecf",

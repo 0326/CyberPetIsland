@@ -10,6 +10,7 @@ Component({
   data: {
     statusBarHeight: 0,
     navBarHeight: 0,
+    navContentHeight: 0,
     capsuleRight: 0,
     capsuleWidth: 0
   },
@@ -18,6 +19,7 @@ Component({
       this.setData({
         statusBarHeight: app.globalData.statusBarHeight,
         navBarHeight: app.globalData.navBarHeight,
+        navContentHeight: app.globalData.navContentHeight,
         capsuleRight: app.globalData.capsuleInfo ? app.globalData.capsuleInfo.right : 0,
         capsuleWidth: app.globalData.capsuleInfo ? app.globalData.capsuleInfo.width : 0
       });

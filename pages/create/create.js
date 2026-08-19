@@ -1,10 +1,10 @@
 // pages/create/create.js —— 创建真实宠物档案，生成云端数字分身
-const util = require('../../utils/util.js')
 const constants = require('../../utils/constants.js')
 const service = require('../../services/cloud.js')
 
 Page({
   data: {
+    navBarHeight: 0,
     photos: ['', '', ''],
     name: '',
     speciesList: ['猫', '狗', '兔', '鸟', '其他'],
@@ -18,10 +18,15 @@ Page({
     // 基础性格由主人填写（真实用户输入）
     traitList: constants.personalityTraits,
     personality: { curious: 60, active: 60, social: 60, brave: 50 },
+    publicProfile: false,
     preview: null,
     analyzing: false,
     analyzingProgress: 0,
     stepText: ''
+  },
+
+  onLoad() {
+    this.setData({ navBarHeight: getApp().globalData.navBarHeight })
   },
 
   addPhoto(e) {
@@ -50,6 +55,10 @@ Page({
     const personality = Object.assign({}, this.data.personality)
     personality[key] = Number(e.detail.value)
     this.setData({ personality })
+  },
+
+  onPublicProfile(e) {
+    this.setData({ publicProfile: !!e.detail.value })
   },
 
   canGenerate() {
@@ -92,16 +101,7 @@ Page({
       .sort((a, b) => b.score - a.score)
       .slice(0, 3)
 
-    // 四项现实能力全部待解锁；宠物镇默认可进入
-    const skills = ['run', 'swim', 'frisbee', 'jump'].map(key => ({
-      key,
-      name: constants.skillName[key],
-      level: 0,
-      locked: true
-    }))
-
-    return service.createPet({
-      petId: util.genPetId(),
+    const pet = await service.createPet({
       name: this.data.name.trim(),
       species: this.data.speciesList[this.data.speciesIndex],
       breed: this.data.breedIndex >= 0 ? this.data.breedList[this.data.breedIndex] : '',
@@ -110,11 +110,16 @@ Page({
       localPhotos: this.data.photos.filter(Boolean),
       personality,
       topTraits,
-      skills,
-      status: { energy: 80, mood: 75, exploration: 70 },
-      digitalLifeDays: 1,
-      memories: 0
+      publicProfile: this.data.publicProfile === true
     })
+    this.setData({ stepText: 'AI 正在生成专属数字形象', analyzingProgress: 86 })
+    try {
+      return await service.generateAvatar(pet.petId)
+    } catch (value) {
+      // 档案已经安全创建；生图资源未开通时保留真实头像，仅自己可见。
+      wx.showToast({ title: '数字形象稍后可重试生成', icon: 'none' })
+      return pet
+    }
   },
 
   goIsland() {

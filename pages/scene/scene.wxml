@@ -1,18 +1,10 @@
 <navbar title="{{areaName}}" transparent="{{true}}" icon-color="#fff"></navbar>
 
 <view class="scene">
-  <!-- 背景层 -->
-  <view class="sky-layer"></view>
-  <view class="far-mountain"></view>
-  <view class="city"></view>
-  <view class="sea-layer"></view>
-  <view class="wave w1"></view>
-  <view class="wave w2"></view>
-  <view class="wave w3"></view>
-  <view class="palm p1">🌴</view>
-  <view class="palm p2">🌴</view>
+  <image class="scene-bg" src="/assets/illustrations/blue-bay.jpg" mode="aspectFill"></image>
+  <view class="scene-shade"></view>
 
-  <view class="meta" style="padding-top:{{navbarHeight + 16}}px;">
+  <view class="meta" style="padding-top:{{navBarHeight + 16}}px;">
     <view class="weather">{{weather}}</view>
     <view class="sub">宠物正在这里自由探索</view>
   </view>
@@ -21,10 +13,7 @@
   <view wx:if="{{pet}}" class="status-row card">
     <view class="pet-mini">
       <view class="pm-avatar">
-        <block wx:if="{{pet.avatar}}">
-          <image class="pm-avatar-img" src="{{pet.avatar}}" mode="aspectFill"></image>
-        </block>
-        <block wx:else>🤖</block>
+        <image class="pm-avatar-img" src="{{pet.digitalAvatar || pet.avatar || '/assets/illustrations/cyber-cat.png'}}" mode="aspectFill"></image>
       </view>
       <view class="pm-name">{{pet.name}}</view>
     </view>
@@ -37,10 +26,7 @@
   <!-- 主舞台：遇见的宠友 -->
   <view class="stage">
     <view class="petA pet-on-left">
-      <block wx:if="{{pet && pet.avatar}}">
-        <image class="stage-img" src="{{pet.avatar}}" mode="aspectFill"></image>
-      </block>
-      <block wx:else>🤖</block>
+      <image class="stage-img" src="{{(pet && (pet.digitalAvatar || pet.avatar)) || '/assets/illustrations/cyber-cat.png'}}" mode="aspectFill"></image>
     </view>
     <view class="label pet-label-a">{{pet.name}}</view>
 
@@ -49,7 +35,7 @@
         <block wx:if="{{meetPets[0].avatar}}">
           <image class="stage-img" src="{{meetPets[0].avatar}}" mode="aspectFill"></image>
         </block>
-        <block wx:else>🐾</block>
+        <image wx:else class="stage-img" src="/assets/illustrations/cyber-cat.png" mode="aspectFill"></image>
       </view>
       <view class="label pet-label-b">{{meetPets[0].name}}</view>
     </block>
@@ -58,7 +44,7 @@
   <!-- 遇见提示 -->
   <view wx:if="{{meetPets.length}}" class="meet-tip">
     <text class="meet-spark">✨</text>
-    <text>{{pet.name}}遇见了{{meetPets[0].name}}（{{meetPets[0].relation}}），关系正在加深</text>
+    <text>{{pet.name}}在{{areaName}}看见了{{meetPets[0].name}}；共同经历只会由自主事件沉淀</text>
   </view>
   <view wx:else class="meet-tip">
     <text class="meet-spark">🐾</text>

@@ -15,7 +15,7 @@
 
   <!-- 未创建宠物 -->
   <view wx:if="{{!pet}}" class="no-pet card">
-    <view class="np-emoji">🐾</view>
+    <image class="np-art" src="/assets/illustrations/cyber-cat.png" mode="aspectFit"></image>
     <view class="np-title">还没有宠物上岛</view>
     <button class="btn-primary" style="margin-top:32rpx;" bindtap="goCreate">创建数字分身</button>
   </view>
@@ -24,12 +24,7 @@
     <view class="id-deco"></view>
     <view class="id-row">
       <view class="id-pet">
-        <block wx:if="{{pet.avatar}}">
-          <image class="id-pet-img" src="{{pet.avatar}}" mode="aspectFill"></image>
-        </block>
-        <block wx:else>
-          <view class="id-avatar">🤖</view>
-        </block>
+        <image class="id-pet-img" src="{{pet.digitalAvatar || pet.avatar || '/assets/illustrations/cyber-cat.png'}}" mode="aspectFill"></image>
       </view>
       <view class="id-meta">
         <view class="idl">Pet ID</view>
@@ -38,6 +33,15 @@
         <view class="idv large">{{pet.digitalLifeDays}} <text class="day">天</text></view>
       </view>
     </view>
+    <button wx:if="{{!pet.digitalAvatar}}" class="avatar-retry" loading="{{generatingAvatar}}" bindtap="regenerateAvatar">生成专属 AI 数字分身</button>
+  </view>
+
+  <view wx:if="{{pet}}" class="privacy-setting card">
+    <view class="privacy-copy">
+      <view class="privacy-title">岛上社交公开</view>
+      <view class="privacy-desc">开启后，其他用户只会看到名称、物种和 AI 数字分身；原始照片始终保持私密。</view>
+    </view>
+    <switch checked="{{pet.publicProfile}}" disabled="{{updatingVisibility}}" color="#2C7BFF" bindchange="onPublicProfile" />
   </view>
 
   <view wx:if="{{pet}}" class="row split">

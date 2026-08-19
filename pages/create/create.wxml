@@ -1,9 +1,19 @@
 <navbar title="创建身份" icon-color="#1A2244"></navbar>
 
-<view class="container" style="padding-top:{{navbarHeight + 24}}px;">
+<view class="container" style="padding-top:{{navBarHeight + 24}}px;">
   <view class="hero">
     <view class="hero-title">创建它的数字身份</view>
     <view class="hero-sparkle">✨</view>
+  </view>
+
+  <view class="section">
+    <view class="privacy-card card">
+      <view class="privacy-copy">
+        <view class="privacy-title">允许数字分身在岛上被看见</view>
+        <view class="privacy-desc">关闭时，其他用户不会看到宠物名称、头像或物种；之后可在档案中修改。</view>
+      </view>
+      <switch checked="{{publicProfile}}" color="#2C7BFF" bindchange="onPublicProfile" />
+    </view>
   </view>
 
   <!-- 上传照片 -->
@@ -106,11 +116,11 @@
     <view class="preview-body">
       <view class="pavatar">
         <view class="pring"></view>
-        <block wx:if="{{preview.avatar}}">
-          <image class="pavatar-img" src="{{preview.avatar}}" mode="aspectFill"></image>
+        <block wx:if="{{preview.digitalAvatar}}">
+          <image class="pavatar-img" src="{{preview.digitalAvatar}}" mode="aspectFill"></image>
         </block>
         <block wx:else>
-          <view class="pemoji">🤖</view>
+          <image class="pavatar-img" src="/assets/illustrations/cyber-cat.png" mode="aspectFill"></image>
         </block>
       </view>
       <view class="pmeta">
@@ -156,7 +166,7 @@
     <text>生成数字分身</text>
     <text class="spark">✨</text>
   </button>
-  <view class="foot-tip">🔒 我们将严格保护宠物信息，仅用于生成数字分身</view>
+  <view class="foot-tip">隐私默认关闭；只有主动开启后，数字分身才参与岛上社交</view>
 </view>
 
 <view wx:if="{{preview}}" class="bottom-bar">
@@ -164,5 +174,5 @@
     <text>让它开启岛上生活</text>
     <text class="arrow-r">›</text>
   </button>
-  <view class="foot-tip">🔒 我们将严格保护宠物信息，仅用于生成数字分身</view>
+  <view class="foot-tip">你可以随时关闭社交公开，不影响自己的数字生命记录</view>
 </view>

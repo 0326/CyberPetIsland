@@ -1,190 +1,244 @@
-// services/cloud.js —— 云开发数据层（云数据库 / 云存储 / 云函数封装）
-const db = wx.cloud.database()
-const _ = db.command
+'use strict'
+
 const CLOUD_FUNC = 'analyze-behavior'
 
-// 调用云函数
+const ERROR_MESSAGES = {
+  UNAUTHENTICATED: '用户身份校验失败，请重新进入小程序',
+  NAME_REQUIRED: '请填写宠物名称',
+  INVALID_SPECIES: '请选择支持的宠物物种',
+  PHOTO_REQUIRED: '请至少上传一张宠物照片',
+  INVALID_PET_ID: '宠物身份信息无效，请重新进入',
+  EVENT_ID_REQUIRED: '同步记录无效，请重新选择媒体',
+  PET_NOT_FOUND: '请先创建宠物档案',
+  AREA_LOCKED: '现实能力尚未解锁，先完成对应挑战吧',
+  MEDIA_NOT_OWNED: '媒体文件校验失败，请重新上传',
+  INVALID_MEDIA: '媒体格式无效，请重新选择',
+  ANALYSIS_REQUIRED: '请先完成行为识别',
+  INVALID_ANALYSIS: '识别结果已失效，请重新分析',
+  ANALYSIS_EXPIRED: '识别结果已过期，请重新分析',
+  MANUAL_SKILL_REQUIRED: '请选择本次现实行为',
+  RATE_LIMITED: '操作太频繁，请稍后再试',
+  AI_PARSE_FAILED: 'AI 暂时没有识别出来，请手动确认行为'
+}
+
+function serviceError(result) {
+  const code = result && result.error || 'CLOUD_ERROR'
+  const value = new Error(ERROR_MESSAGES[code] || result && result.message || '云服务暂不可用，请稍后重试')
+  value.code = code
+  return value
+}
+
+function friendlyError(value) {
+  if (value && value.code) return value
+  const message = value && (value.errMsg || value.message) || ''
+  if (/not found|no such function|FUNCTION_NOT_FOUND/i.test(message)) {
+    return new Error('云函数未部署：请上传并部署 cloudfunctions/analyze-behavior（云端安装依赖）')
+  }
+  if (/invalid.*env|env.*invalid/i.test(message)) return new Error('云环境无效，请先开通并选择云开发环境')
+  return new Error(message ? `云服务暂不可用：${message}` : '云服务暂不可用，请稍后重试')
+}
+
 function callCloud(action, data) {
-  return wx.cloud
-    .callFunction({ name: CLOUD_FUNC, data: Object.assign({ action }, data || {}) })
-    .then(r => r.result)
-}
-
-// 获取当前用户 openid（首次调用会触发云函数 setup，自动创建数据库集合）
-let openidPromise = null
-function ensureOpenid() {
-  const app = getApp()
-  if (app.globalData.openid) return Promise.resolve(app.globalData.openid)
-  if (!openidPromise) {
-    openidPromise = callCloud('setup').then(res => {
-      if (!res || !res.ok || !res.openid) {
-        openidPromise = null
-        throw new Error(res && res.error ? res.error : '无法获取用户身份')
-      }
-      app.globalData.openid = res.openid
-      return res.openid
-    }).catch(err => {
-      openidPromise = null
-      throw friendlyError(err)
-    })
-  }
-  return openidPromise
-}
-
-// 将底层错误转为可读提示
-function friendlyError(err) {
-  const msg = (err && (err.errMsg || err.message)) || ''
-  if (msg.indexOf('not found') >= 0 || msg.indexOf('no such function') >= 0 || msg.indexOf('FUNCTION_NOT_FOUND') >= 0) {
-    return new Error('云函数未部署：请在开发者工具中右键 cloudfunctions/analyze-behavior，选择「上传并部署：云端安装依赖」')
-  }
-  if (msg.indexOf('env') >= 0 && msg.indexOf('invalid') >= 0) {
-    return new Error('云环境无效：请先在开发者工具中开通云开发')
-  }
-  return new Error(msg ? '云服务暂不可用：' + msg : '云服务暂不可用')
-}
-
-// 上传媒体到云存储
-function uploadMedia(filePath, folder) {
-  const ext = (filePath.match(/\.\w+$/) || ['.jpg'])[0]
-  const cloudPath = `${folder}/${Date.now()}-${Math.floor(Math.random() * 100000)}${ext}`
-  return wx.cloud.uploadFile({ cloudPath, filePath }).then(r => r.fileID)
-}
-
-/* ---------- 宠物（pets 集合） ---------- */
-
-function getMyPet() {
-  return ensureOpenid()
-    .then(openid => db.collection('pets').where({ _openid: openid }).orderBy('createdAt', 'desc').limit(1).get())
-    .then(res => {
-      const pet = res.data.length ? res.data[0] : null
-      getApp().globalData.pet = pet
-      return pet
-    })
-}
-
-// 创建宠物档案：本地照片上传云存储后写入 pets
-function createPet(info) {
-  const photos = info.localPhotos || []
-  return Promise.all(photos.map(p => uploadMedia(p, 'pets'))).then(fileIDs => {
-    const doc = Object.assign({}, info, {
-      photos: fileIDs,
-      avatar: fileIDs.length ? fileIDs[0] : '',
-      memories: 0,
-      createdAt: Date.now()
-    })
-    delete doc.localPhotos
-    return db.collection('pets').add({ data: doc }).then(r => {
-      const pet = Object.assign({ _id: r._id }, doc)
-      getApp().globalData.pet = pet
-      return pet
-    })
+  return wx.cloud.callFunction({
+    name: CLOUD_FUNC,
+    data: Object.assign({ action }, data || {})
+  }).then(response => {
+    const result = response && response.result
+    if (!result || result.ok !== true) throw serviceError(result)
+    return result
+  }).catch(value => {
+    throw friendlyError(value)
   })
 }
 
-function updatePet(petId, update) {
-  return db.collection('pets').doc(petId).update({ data: update })
+let readyPromise = null
+function ensureReady() {
+  if (!readyPromise) {
+    readyPromise = callCloud('setup').catch(value => {
+      readyPromise = null
+      throw value
+    })
+  }
+  return readyPromise
 }
 
-/* ---------- 现实行为同步（syncs 集合） ---------- */
+function extensionOf(filePath) {
+  const match = typeof filePath === 'string' && filePath.match(/\.(jpg|jpeg|png|webp|mp4|mov)(?:\?.*)?$/i)
+  return match ? `.${match[1].toLowerCase()}` : '.jpg'
+}
 
-function addSync(record) {
-  return db.collection('syncs').add({ data: Object.assign({ createdAt: Date.now() }, record) })
+async function uploadMedia(filePath, folder) {
+  const prepared = await callCloud('prepareUpload', { folder, extension: extensionOf(filePath) })
+  const result = await wx.cloud.uploadFile({ cloudPath: prepared.cloudPath, filePath })
+  return result.fileID
+}
+
+function deleteMedia(fileIDs) {
+  const list = (fileIDs || []).filter(Boolean)
+  if (!list.length) return Promise.resolve({ ok: true, deleted: 0 })
+  return callCloud('deleteMedia', { fileIDs: list }).catch(() => ({ ok: false, deleted: 0 }))
+}
+
+async function resolveFileURLs(fileIDs) {
+  const unique = [...new Set((fileIDs || []).filter(value => typeof value === 'string' && value.startsWith('cloud://')))]
+  if (!unique.length) return {}
+  try {
+    const response = await wx.cloud.getTempFileURL({ fileList: unique })
+    return (response.fileList || []).reduce((map, item) => {
+      if (item.status === 0 && item.tempFileURL) map[item.fileID] = item.tempFileURL
+      return map
+    }, {})
+  } catch (value) {
+    return {}
+  }
+}
+
+async function decoratePet(pet) {
+  if (!pet) return null
+  const copy = Object.assign({}, pet)
+  const photos = (pet.photos || []).filter(Boolean)
+  const urls = await resolveFileURLs([pet.avatar, pet.digitalAvatar].concat(photos))
+  copy.avatarFileID = pet.avatar || ''
+  copy.digitalAvatarFileID = pet.digitalAvatar || ''
+  copy.avatar = urls[pet.avatar] || pet.avatar || ''
+  copy.digitalAvatar = urls[pet.digitalAvatar] || pet.digitalAvatar || ''
+  copy.photoFileIDs = photos
+  copy.photos = photos.map(fileID => urls[fileID] || fileID)
+  return copy
+}
+
+async function decorateSyncs(syncs) {
+  const list = syncs || []
+  const urls = await resolveFileURLs(list.map(item => item.thumbFileID))
+  return list.map(item => Object.assign({}, item, {
+    thumbFileURL: urls[item.thumbFileID] || item.thumbFileID || ''
+  }))
+}
+
+async function getMyPet() {
+  await ensureReady()
+  const result = await callCloud('getMyPet')
+  const pet = await decoratePet(result.pet)
+  getApp().globalData.pet = pet
+  return pet
+}
+
+async function createPet(info) {
+  const localPhotos = (info.localPhotos || []).filter(Boolean)
+  const uploaded = []
+  try {
+    for (const localPath of localPhotos) uploaded.push(await uploadMedia(localPath, 'pets'))
+    const payload = Object.assign({}, info, { photos: uploaded })
+    delete payload.localPhotos
+    delete payload.petId
+    delete payload.skills
+    delete payload.status
+    delete payload.memories
+    delete payload.digitalLifeDays
+    const result = await callCloud('createPet', payload)
+    const pet = await decoratePet(result.pet)
+    getApp().globalData.pet = pet
+    return pet
+  } catch (value) {
+    await deleteMedia(uploaded)
+    throw value
+  }
+}
+
+async function updatePetVisibility(petId, publicProfile) {
+  const result = await callCloud('updatePetVisibility', { petId, publicProfile: publicProfile === true })
+  const pet = await decoratePet(result.pet)
+  if (pet) getApp().globalData.pet = pet
+  return pet
+}
+
+function analyzeBehavior(payload) {
+  return callCloud('analyze', payload)
+}
+
+async function generateAvatar(petId) {
+  const result = await callCloud('generateAvatar', { petId })
+  const pet = await decoratePet(result.pet)
+  if (pet) getApp().globalData.pet = pet
+  return pet
+}
+
+async function commitSync(payload) {
+  const result = await callCloud('commitSync', payload)
+  const pet = await decoratePet(result.pet)
+  if (pet) getApp().globalData.pet = pet
+  return Object.assign({}, result, { pet })
 }
 
 function getRecentSyncs(limit) {
-  return ensureOpenid()
-    .then(openid => db.collection('syncs').where({ _openid: openid }).orderBy('createdAt', 'desc').limit(limit || 3).get())
-    .then(res => res.data)
+  return callCloud('getRecentSyncs', { limit: limit || 3 }).then(result => decorateSyncs(result.syncs || []))
 }
 
-/* ---------- 今日故事（stories 集合） ---------- */
-
-function addStory(story) {
-  return db.collection('stories').add({ data: Object.assign({ createdAt: Date.now() }, story) })
+function getTodayStory(petId) {
+  return callCloud('getTodayStory', { petId }).then(result => result.story || null)
 }
 
 function getMyStories(limit) {
-  return ensureOpenid()
-    .then(openid => db.collection('stories').where({ _openid: openid }).orderBy('createdAt', 'desc').limit(limit || 10).get())
-    .then(res => res.data)
-}
-
-/* ---------- 宠友关系（friends 集合） ---------- */
-
-function getMyFriends() {
-  return ensureOpenid()
-    .then(openid => db.collection('friends').where({ _openid: openid }).orderBy('intimacy', 'desc').limit(20).get())
-    .then(res => res.data)
-}
-
-function getFriendByPetId(friendPetId) {
-  return ensureOpenid()
-    .then(openid => db.collection('friends').where({ _openid: openid, friendPetId }).limit(1).get())
-    .then(res => (res.data.length ? res.data[0] : null))
-}
-
-// Pet Agent 自主相遇：首次遇见建立「刚认识」，再次同行亲密度成长
-const constants = require('../utils/constants.js')
-
-function meetFriend(pet, otherPet, areaName) {
-  return getFriendByPetId(otherPet.petId).then(existed => {
-    if (existed) {
-      const intimacy = Math.min(100, (existed.intimacy || 0) + 5)
-      const memory = { emoji: '🐾', name: areaName + '同行' }
-      return db.collection('friends').doc(existed._id).update({
-        data: {
-          intimacy,
-          relation: constants.relationOf(intimacy),
-          sharedMemories: _.push([memory]),
-          lastArea: areaName,
-          updatedAt: Date.now()
-        }
-      }).then(() => Object.assign({}, existed, { intimacy, relation: constants.relationOf(intimacy) }))
-    }
-    const doc = {
-      petId: pet.petId,
-      friendPetId: otherPet.petId,
-      friendPetName: otherPet.name,
-      friendAvatar: otherPet.avatar || '',
-      friendSpecies: otherPet.species || '其他',
-      relation: '刚认识',
-      intimacy: 5,
-      sharedMemories: [{ emoji: '🐾', name: areaName + '初遇' }],
-      lastArea: areaName,
-      firstMetAt: Date.now(),
-      updatedAt: Date.now()
-    }
-    return db.collection('friends').add({ data: doc }).then(r => Object.assign({ _id: r._id }, doc))
+  return getMyPet().then(pet => {
+    if (!pet) return []
+    return getTodayStory(pet.petId).then(story => story ? [story].slice(0, limit || 1) : [])
   })
 }
 
-/* ---------- 其他用户的宠物（自主社交对象，来自真实用户） ---------- */
-// 跨用户读取走云函数（管理员权限），无需修改集合权限
-function getOtherPets(limit) {
-  return ensureOpenid()
-    .then(() => callCloud('getOtherPets', { limit: limit || 2 }))
-    .then(res => {
-      if (!res || !res.ok) throw new Error(res && res.error ? res.error : '获取其他宠物失败')
-      return res.pets || []
-    })
-    .catch(err => {
-      throw friendlyError(err)
-    })
+async function getMyFriends() {
+  const result = await callCloud('getFriends')
+  const friends = result.friends || []
+  const urls = await resolveFileURLs(friends.map(item => item.friendAvatar))
+  return friends.map(item => Object.assign({}, item, {
+    friendAvatarFileID: item.friendAvatar || '',
+    friendAvatar: urls[item.friendAvatar] || item.friendAvatar || ''
+  }))
+}
+
+async function getIslandOverview() {
+  const result = await callCloud('getIslandOverview')
+  const pet = await decoratePet(result.pet)
+  const others = result.otherPets || []
+  const friends = result.friends || []
+  const urls = await resolveFileURLs(others.map(item => item.avatar).concat(friends.map(item => item.friendAvatar)))
+  return Object.assign({}, result, {
+    pet,
+    otherPets: others.map(item => Object.assign({}, item, {
+      avatarFileID: item.avatar || '',
+      avatar: urls[item.avatar] || item.avatar || ''
+    })),
+    friends: friends.map(item => Object.assign({}, item, {
+      friendAvatarFileID: item.friendAvatar || '',
+      friendAvatar: urls[item.friendAvatar] || item.friendAvatar || ''
+    }))
+  })
+}
+
+function enterScene(petId, areaKey) {
+  return callCloud('enterScene', { petId, areaKey })
+}
+
+function runAgentTick() {
+  return callCloud('runAgentTick')
 }
 
 module.exports = {
   callCloud,
-  ensureOpenid,
+  ensureReady,
   uploadMedia,
+  deleteMedia,
+  resolveFileURLs,
   getMyPet,
   createPet,
-  updatePet,
-  addSync,
+  updatePetVisibility,
+  generateAvatar,
+  analyzeBehavior,
+  commitSync,
   getRecentSyncs,
-  addStory,
+  getTodayStory,
   getMyStories,
   getMyFriends,
-  getFriendByPetId,
-  meetFriend,
-  getOtherPets
+  getIslandOverview,
+  enterScene,
+  runAgentTick
 }

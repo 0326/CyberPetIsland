@@ -17,6 +17,9 @@ project.private.config.json
 .tea/
 .swc/
 
+# 本机 CloudBase 环境配置
+cloudbaserc.json
+
 # 云函数依赖
 cloudfunctions/**/node_modules/
 

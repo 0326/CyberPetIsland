@@ -1,10 +1,12 @@
 // app.js
+const domain = require('./utils/domain.js')
+
 App({
   globalData: {
     statusBarHeight: 0,
     navBarHeight: 0,
+    navContentHeight: 0,
     capsuleInfo: null,
-    openid: null,
     // 当前用户的宠物（来自云数据库 pets 集合）
     pet: null
   },
@@ -15,28 +17,20 @@ App({
       console.error('基础库版本过低，请使用 2.2.3 或以上的基础库以使用云能力')
     } else {
       wx.cloud.init({ traceUser: true })
-      // 启动即初始化：自动创建数据库集合（pets/syncs/stories/friends）
+      // 启动即检查服务端集合；身份只在云函数中通过 OPENID 获取，不返回客户端。
       wx.cloud.callFunction({ name: 'analyze-behavior', data: { action: 'setup' } })
-        .then(r => {
-          const res = r.result
-          if (res && res.ok && res.openid) this.globalData.openid = res.openid
-        })
+        .then(() => {})
         .catch(() => { /* 后续页面调用时会重试 */ })
     }
 
     try {
       const sysInfo = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
-      this.globalData.statusBarHeight = sysInfo.statusBarHeight || 20
+      const statusBarHeight = sysInfo.statusBarHeight || 20
       const capsule = wx.getMenuButtonBoundingClientRect && wx.getMenuButtonBoundingClientRect()
       this.globalData.capsuleInfo = capsule
-      if (capsule) {
-        this.globalData.navBarHeight = (capsule.top - sysInfo.statusBarHeight) * 2 + capsule.height
-      } else {
-        this.globalData.navBarHeight = 44
-      }
+      Object.assign(this.globalData, domain.navigationMetrics(statusBarHeight, capsule))
     } catch (e) {
-      this.globalData.statusBarHeight = 20
-      this.globalData.navBarHeight = 44
+      Object.assign(this.globalData, domain.navigationMetrics(20, null))
     }
   }
 })

@@ -4,11 +4,16 @@ const constants = require('../../utils/constants.js')
 
 Page({
   data: {
+    navBarHeight: 0,
     pet: null,
     // 待解锁的能力与目标区域
     skill: null,
     targetArea: '',
     skillLevel: 0
+  },
+
+  onLoad() {
+    this.setData({ navBarHeight: getApp().globalData.navBarHeight })
   },
 
   onShow() {

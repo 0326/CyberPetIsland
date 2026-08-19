@@ -11,11 +11,11 @@ const skillName = { run: '奔跑', swim: '游泳', frisbee: '飞盘', jump: '跳
 
 // 岛屿区域（pos 为地图坐标百分比）
 const areaCatalog = [
-  { key: 'town', name: '宠物镇', desc: '新手小镇，欢迎每一位数字宠物', requiredSkill: null, pos: { left: 50, top: 45 }, emoji: '🏡' },
-  { key: 'grass', name: '自由草原', desc: '开阔草原，可体验追逐与跑酷', requiredSkill: 'run', pos: { left: 15, top: 58 }, emoji: '🐾' },
-  { key: 'bay', name: '蓝湾', desc: '阳光海湾，需要水中能力进入', requiredSkill: 'swim', pos: { left: 62, top: 80 }, emoji: '💦' },
-  { key: 'forest', name: '森林秘境', desc: '尚未解锁', requiredSkill: 'frisbee', pos: { left: 60, top: 55 }, emoji: '🌳', locked: true },
-  { key: 'cloud', name: '云顶山谷', desc: '尚未解锁', requiredSkill: 'jump', pos: { left: 30, top: 30 }, emoji: '⛰️', locked: true }
+  { key: 'town', name: '宠物镇', desc: '新手小镇，欢迎每一位数字宠物', requiredSkill: null, pos: { left: 48, top: 50 }, emoji: '🏡' },
+  { key: 'grass', name: '自由草原', desc: '开阔草原，可体验追逐与跑酷', requiredSkill: 'run', pos: { left: 22, top: 67 }, emoji: '🐾' },
+  { key: 'bay', name: '蓝湾', desc: '阳光海湾，需要水中能力进入', requiredSkill: 'swim', pos: { left: 70, top: 78 }, emoji: '💦' },
+  { key: 'forest', name: '森林秘境', desc: '尚未解锁', requiredSkill: 'frisbee', pos: { left: 68, top: 35 }, emoji: '🌳', locked: true },
+  { key: 'cloud', name: '云顶山谷', desc: '尚未解锁', requiredSkill: 'jump', pos: { left: 50, top: 16 }, emoji: '⛰️', locked: true }
 ]
 
 const speciesEmoji = { '猫': '🐱', '狗': '🐕', '兔': '🐇', '鸟': '🐦', '其他': '🐾' }

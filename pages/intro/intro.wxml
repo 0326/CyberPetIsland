@@ -16,41 +16,28 @@
     <view class="brand-sub">让真实的它，在 AI 世界拥有另一种生活</view>
   </view>
 
-  <!-- 真实 ↔ 数字 桥接卡 -->
-  <view class="bridge">
-    <view class="bridge-card real">
-      <view class="real-avatar">
-        <view class="emoji">🐾</view>
-      </view>
-      <view class="bridge-label">真实的它</view>
-    </view>
-    <view class="arrow">
-      <view class="arrow-light"></view>
-      <text>✨</text>
-    </view>
-    <view class="bridge-card digital">
-      <view class="digital-avatar">
-        <view class="ring"></view>
-        <view class="emoji">🤖</view>
-      </view>
-      <view class="bridge-label">AI 数字分身</view>
-    </view>
+  <view class="hero-art-wrap">
+    <image class="hero-art" src="/assets/illustrations/reality-to-digital.jpg" mode="aspectFill"></image>
+    <view class="hero-shade"></view>
+    <view class="hero-label real-label">真实的它</view>
+    <view class="hero-flow">AI 映射</view>
+    <view class="hero-label digital-label">数字分身</view>
   </view>
 
   <!-- 三特性 -->
   <view class="features">
     <view class="feature">
-      <view class="ficon">📷</view>
+      <view class="ficon">01</view>
       <view class="ft">真实宠物映射</view>
       <view class="fd">上传照片生成数字分身</view>
     </view>
     <view class="feature">
-      <view class="ficon">🧠</view>
+      <view class="ficon">02</view>
       <view class="ft">AI 自主生活</view>
       <view class="fd">独立探索与成长</view>
     </view>
     <view class="feature">
-      <view class="ficon">💬</view>
+      <view class="ficon">03</view>
       <view class="ft">结识其他宠物</view>
       <view class="fd">互动玩耍交朋友</view>
     </view>
@@ -65,7 +52,7 @@
       <text class="arrow-r">›</text>
     </button>
     <view class="privacy">
-      <text class="lock">🔒</text>
+      <text class="lock">◈</text>
       <text>安全保护宠物隐私，放心探索未来世界</text>
     </view>
   </view>

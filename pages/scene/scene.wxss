@@ -5,6 +5,8 @@
   overflow: hidden;
   background: #B0E0FF;
 }
+.scene-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,34,92,0.15), transparent 45%, rgba(15,42,95,0.24)); }
 
 .sky-layer {
   position: absolute; inset: 0;

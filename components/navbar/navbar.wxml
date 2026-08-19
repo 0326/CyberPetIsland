@@ -1,5 +1,5 @@
 <view class="navbar-wrap" style="padding-top:{{statusBarHeight}}px;height:{{navBarHeight}}px;background:{{transparent?'transparent':'#fff'}};">
-  <view class="navbar-inner" style="height:{{navBarHeight}}px;">
+  <view class="navbar-inner" style="height:{{navContentHeight}}px;">
     <view class="navbar-side" wx:if="{{showBack}}">
       <view class="back-btn" bindtap="goBack">
         <text class="iconfont" style="color:{{iconColor}}">‹</text>

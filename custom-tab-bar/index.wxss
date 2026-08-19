@@ -20,8 +20,8 @@
   color: #7A8AA8;
 }
 .tab-icon {
-  font-size: 40rpx;
-  line-height: 1;
+  width: 42rpx;
+  height: 42rpx;
 }
 .tab-text {
   margin-top: 6rpx;

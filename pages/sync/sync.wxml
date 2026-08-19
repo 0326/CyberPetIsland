@@ -1,6 +1,6 @@
 <navbar title="" icon-color="#1A2244"></navbar>
 
-<view class="container" style="padding-top:{{navbarHeight + 24}}px;">
+<view class="container" style="padding-top:{{navBarHeight + 24}}px;">
   <view class="hero">
     <view class="hero-title">把现实中的它，同步到岛上</view>
     <view class="hero-sub">记录它的每一个精彩瞬间，让岛上的它一起成长</view>
@@ -123,8 +123,9 @@
   <button class="btn-primary" bindtap="onMainAction" disabled="{{analyzing || syncing}}">
     <block wx:if="{{analyzing}}"><text>AI 分析中...</text></block>
     <block wx:elif="{{syncing}}"><text>同步中...</text></block>
-    <block wx:elif="{{aiResult || manualMode}}"><text>同步到赛博宠物岛</text><text class="arrow-r">›</text></block>
+    <block wx:elif="{{aiResult || manualSkillKey}}"><text>同步到赛博宠物岛</text><text class="arrow-r">›</text></block>
+    <block wx:elif="{{manualMode}}"><text>请先选择现实行为</text></block>
     <block wx:else><text>开始 AI 分析</text><text class="arrow-r">›</text></block>
   </button>
-  <view class="foot-tip">🔒 我们将严格保护宠物信息，仅用于生成数字分身</view>
+  <view class="foot-tip">媒体仅用于本次行为识别；失败或退出时会清理未提交文件</view>
 </view>

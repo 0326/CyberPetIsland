@@ -38,7 +38,7 @@ Page({
         sub: s.skillKey
           ? `解锁能力：${constants.skillName[s.skillKey]} Lv.${s.skillLevel || 1}`
           : '记忆 +1',
-        thumb: s.thumbFileID || ''
+        thumb: s.thumbFileURL || ''
       }))
       this.setData({ hasPet: true, pet, dynamicList, loading: false })
     } catch (e) {

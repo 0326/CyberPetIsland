@@ -1,7 +1,14 @@
 <navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
 
+<view wx:if="{{loading}}" class="loading-state" style="padding-top:{{navBarHeight + 80}}px;">
+  <image class="loading-pet" src="/assets/illustrations/cyber-cat.png" mode="aspectFit"></image>
+  <view class="loading-line wide"></view>
+  <view class="loading-line"></view>
+  <view class="loading-copy">正在连接宠物岛</view>
+</view>
+
 <view wx:if="{{!hasPet && !loading}}" class="empty" style="padding-top:{{navBarHeight + 80}}px;">
-  <view class="empty-emoji">🐾</view>
+  <image class="empty-art" src="/assets/illustrations/cyber-cat.png" mode="aspectFit"></image>
   <view class="empty-title">还没有宠物上岛</view>
   <view class="empty-sub">先创建数字分身，开启赛博宠物生活</view>
   <button class="btn-primary" style="margin:48rpx 80rpx 0;" bindtap="goCreate">去创建身份</button>
@@ -49,10 +56,10 @@
       </view>
     </view>
     <view class="vs-card digital">
-      <block wx:if="{{pet.avatar}}">
-        <image class="vs-img" src="{{pet.avatar}}" mode="aspectFill"></image>
+      <block wx:if="{{pet.digitalAvatar}}">
+        <image class="vs-img" src="{{pet.digitalAvatar}}" mode="aspectFill"></image>
       </block>
-      <block wx:else><view class="vs-emoji">🤖</view></block>
+      <block wx:else><image class="vs-img" src="/assets/illustrations/cyber-cat.png" mode="aspectFill"></image></block>
       <view class="vs-label">数字分身</view>
     </view>
   </view>

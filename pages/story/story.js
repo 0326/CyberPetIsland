@@ -21,8 +21,7 @@ Page({
       const pet = await service.getMyPet()
       let story = null
       try {
-        const list = await service.getMyStories(1)
-        story = list.length ? list[0] : null
+        story = pet ? await service.getTodayStory(pet.petId) : null
       } catch (e) { /* stories 拉取失败 */ }
       this.setData({
         navBarHeight: getApp().globalData.navBarHeight,

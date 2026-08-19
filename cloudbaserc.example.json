@@ -1,0 +1,23 @@
+{
+  "envId": "replace-with-your-cloudbase-env-id",
+  "functionRoot": "./cloudfunctions",
+  "functions": [
+    {
+      "name": "analyze-behavior",
+      "dir": "analyze-behavior",
+      "type": "Event",
+      "runtime": "Nodejs20.19",
+      "handler": "index.main",
+      "timeout": 180,
+      "memorySize": 512,
+      "installDependency": true,
+      "triggers": [
+        {
+          "name": "cyberpet-agent-tick",
+          "type": "timer",
+          "config": "0 0 */6 * * * *"
+        }
+      ]
+    }
+  ]
+}

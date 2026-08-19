@@ -19,10 +19,7 @@
     </view>
     <view wx:if="{{pet}}" class="avatar">
       <view class="a-circle">
-        <block wx:if="{{pet.avatar}}">
-          <image class="a-circle-img" src="{{pet.avatar}}" mode="aspectFill"></image>
-        </block>
-        <block wx:else>🤖</block>
+        <image class="a-circle-img" src="{{pet.digitalAvatar || pet.avatar || '/assets/illustrations/cyber-cat.png'}}" mode="aspectFill"></image>
       </view>
       <view class="a-name">{{pet.name}}</view>
     </view>
@@ -30,7 +27,7 @@
 
   <!-- 空态：还没有故事 -->
   <view wx:if="{{!story}}" class="empty card">
-    <view class="empty-emoji">📖</view>
+    <image class="empty-art" src="/assets/illustrations/cyber-cat.png" mode="aspectFit"></image>
     <view class="empty-title">今天还没有故事</view>
     <view class="empty-sub">同步一次现实行为，或让宠物在岛上自主探索，故事就会在这里出现</view>
     <view class="empty-actions">
@@ -70,18 +67,13 @@
       </view>
       <view class="mood-pet">
         <view class="mp-bg"></view>
-        <block wx:if="{{pet && pet.avatar}}">
-          <image class="mp-img" src="{{pet.avatar}}" mode="aspectFill"></image>
-        </block>
-        <block wx:else>
-          <view class="mp-icon">🤖</view>
-        </block>
+        <image class="mp-img" src="{{(pet && (pet.digitalAvatar || pet.avatar)) || '/assets/illustrations/cyber-cat.png'}}" mode="aspectFill"></image>
         <view class="mp-heart">❤</view>
       </view>
     </view>
     <view class="mood-foot">
       <text class="spark">✨</text>
-      <text class="ft">AI 生成内容</text>
+      <text class="ft">{{story.aiGenerated ? 'AI 生成故事' : '基于真实事件的摘要'}}</text>
     </view>
   </view>
 

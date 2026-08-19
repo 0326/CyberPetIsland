@@ -1,6 +1,6 @@
 <navbar title="" icon-color="#1A2244"></navbar>
 
-<view class="container" style="padding-top:{{navbarHeight + 24}}px;">
+<view class="container" style="padding-top:{{navBarHeight + 24}}px;">
   <view class="row between center">
     <view class="title">它想去更远的地方</view>
     <view class="spark">✦</view>
@@ -9,7 +9,7 @@
 
   <!-- 未创建宠物 -->
   <view wx:if="{{!pet}}" class="no-pet card">
-    <view class="np-emoji">🐾</view>
+    <image class="np-art" src="/assets/illustrations/cyber-cat.png" mode="aspectFit"></image>
     <view class="np-title">还没有宠物上岛</view>
   </view>
 
@@ -23,20 +23,8 @@
   <block wx:if="{{pet && skill}}">
     <!-- 场景插画 -->
     <view class="scene-art">
-      <view class="bg-grad"></view>
-      <view class="lake"></view>
-      <view class="city"></view>
-      <view class="rock rock-l"></view>
-      <view class="rock rock-r"></view>
-      <view class="palm">🌴</view>
-      <view class="main-pet">
-        <block wx:if="{{pet.avatar}}">
-          <image class="main-pet-img" src="{{pet.avatar}}" mode="aspectFill"></image>
-        </block>
-        <block wx:else>🤖</block>
-      </view>
-      <view class="ripple r1"></view>
-      <view class="ripple r2"></view>
+      <image class="scene-art-img" src="/assets/illustrations/reality-challenge.jpg" mode="aspectFill"></image>
+      <view class="scene-caption">REALITY CHALLENGE · {{skill.name}}</view>
     </view>
 
     <view class="tip-card">

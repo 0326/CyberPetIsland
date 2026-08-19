@@ -7,11 +7,16 @@ const SLOTS = ['node-tl', 'node-tr', 'node-bl', 'node-br']
 
 Page({
   data: {
+    navBarHeight: 0,
     pet: null,
     friends: [],
     nodes: [],
     best: null,
     speciesEmoji: constants.speciesEmoji
+  },
+
+  onLoad() {
+    this.setData({ navBarHeight: getApp().globalData.navBarHeight })
   },
 
   onShow() {

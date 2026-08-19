@@ -8,21 +8,15 @@
     <view class="star s2"></view>
   </view>
 
-  <view class="hd" style="padding-top:{{navbarHeight + 16}}px;">
+  <view class="hd" style="padding-top:{{navBarHeight + 16}}px;">
     <view class="title">赛博宠物岛</view>
     <view class="subtitle">让真实的它，在 AI 世界拥有另一种生活</view>
   </view>
 
   <!-- 地图 -->
   <view class="map">
-    <view class="terrain land-mid"></view>
-    <view class="terrain land-left"></view>
-    <view class="terrain land-right"></view>
-    <view class="mountain"></view>
-    <view class="tree t1"></view>
-    <view class="tree t2"></view>
-    <view class="tree t3"></view>
-    <view class="wave-bg"></view>
+    <image class="map-art" src="/assets/illustrations/island-map.jpg" mode="aspectFill"></image>
+    <view class="map-overlay"></view>
 
     <!-- 区域标签（解锁状态来自云端技能数据） -->
     <block wx:for="{{areas}}" wx:key="key">
@@ -43,10 +37,7 @@
     <!-- 我的宠物（位置由其当前能力决定） -->
     <view wx:if="{{pet && currentArea}}" class="pet-tile" style="left:{{currentArea.pos.left + 2}}%;top:{{currentArea.pos.top - 10}}%;">
       <view class="pet-circle">
-        <block wx:if="{{pet.avatar}}">
-          <image class="pet-circle-img" src="{{pet.avatar}}" mode="aspectFill"></image>
-        </block>
-        <block wx:else>🤖</block>
+        <image class="pet-circle-img" src="{{pet.digitalAvatar || pet.avatar || '/assets/illustrations/cyber-cat.png'}}" mode="aspectFill"></image>
       </view>
       <view class="pet-loc">在{{currentArea.name}}</view>
     </view>
@@ -58,7 +49,7 @@
           <block wx:if="{{item.avatar}}">
             <image class="pet-circle-img" src="{{item.avatar}}" mode="aspectFill"></image>
           </block>
-          <block wx:else>{{item.emoji}}</block>
+          <image wx:else class="pet-circle-img" src="/assets/illustrations/cyber-cat.png" mode="aspectFill"></image>
         </view>
       </view>
     </block>
@@ -70,7 +61,7 @@
       <block wx:if="{{inviter.avatar}}">
         <image class="invite-avatar-img" src="{{inviter.avatar}}" mode="aspectFill"></image>
       </block>
-      <block wx:else>🐾</block>
+      <image wx:else class="invite-avatar-img" src="/assets/illustrations/cyber-cat.png" mode="aspectFill"></image>
     </view>
     <view class="invite-meta">
       <view class="invite-title">{{inviter.name}} 邀请 {{pet.name}}</view>

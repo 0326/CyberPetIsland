@@ -1,0 +1,34 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# 日志文件
+*.log
+npm-debug.log*
+
+# 依赖包
+node_modules/
+miniprogram_npm/
+
+# 微信开发者工具私有配置（官方建议忽略）
+project.private.config.json
+
+# 微信开发者工具缓存
+.tea/
+.swc/
+
+# 云函数依赖
+cloudfunctions/**/node_modules/
+
+# IDE
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# 构建产物
+dist/
+build/

@@ -1,0 +1,165 @@
+.row { display: flex; }
+.between { justify-content: space-between; }
+.center { align-items: center; }
+.title { font-size: 50rpx; font-weight: 800; color: #1A2244; letter-spacing: 2rpx; }
+.spark { color: #6C5CFF; font-size: 32rpx; }
+.sub { font-size: 24rpx; color: #6A7799; margin-top: 4rpx; }
+
+.scene-art {
+  position: relative;
+  margin: 24rpx 32rpx 0;
+  height: 540rpx;
+  border-radius: 32rpx;
+  overflow: hidden;
+  background: linear-gradient(180deg, #5DAEFF 0%, #9EDBFF 50%, #67B8FF 100%);
+}
+.bg-grad {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 50%, rgba(255,255,255,0.4));
+}
+.lake {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 60%;
+  background: linear-gradient(180deg, #B0E0FF 0%, #5BBEFF 80%);
+}
+.city {
+  position: absolute;
+  left: 50%; top: 28%;
+  transform: translateX(-50%);
+  width: 320rpx; height: 180rpx;
+  background: linear-gradient(180deg, rgba(255,255,255,0.4), transparent);
+}
+.rock {
+  position: absolute;
+  bottom: 30%;
+  width: 100rpx; height: 60rpx;
+  background: #4C8DCB;
+  border-radius: 50rpx 50rpx 30rpx 30rpx;
+}
+.rock-l { left: 8%; transform: rotate(-10deg); }
+.rock-r { right: 8%; transform: rotate(10deg); background: #5DA0D0; }
+.palm { position: absolute; left: 4%; top: 6%; font-size: 80rpx; }
+.snowball { position: absolute; left: 18%; bottom: 38%; font-size: 90rpx; filter: drop-shadow(0 6rpx 8rpx rgba(0,0,0,0.25)); }
+.bubble {
+  position: absolute;
+  left: 14%; bottom: 50%;
+  background: rgba(255,255,255,0.92);
+  color: #1A2244;
+  font-size: 22rpx;
+  padding: 6rpx 14rpx;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 8rpx rgba(0,0,0,0.15);
+}
+.main-pet {
+  position: absolute;
+  left: 30%; bottom: 12%;
+  width: 140rpx; height: 140rpx;
+  font-size: 140rpx;
+  filter: drop-shadow(0 12rpx 18rpx rgba(0,0,0,0.3));
+}
+.main-pet-img {
+  width: 100%; height: 100%;
+  border-radius: 32rpx;
+  border: 4rpx solid rgba(255,255,255,0.85);
+}
+
+/* 未创建宠物 / 全部解锁 */
+.no-pet {
+  margin: 24rpx 32rpx 0;
+  padding: 56rpx 40rpx;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+}
+.np-emoji { font-size: 96rpx; }
+.np-title { margin-top: 20rpx; font-size: 32rpx; font-weight: 700; color: #1A2244; }
+
+.all-done {
+  margin: 24rpx 32rpx 0;
+  padding: 56rpx 40rpx;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+}
+.ad-emoji { font-size: 96rpx; }
+.ad-title { margin-top: 20rpx; font-size: 34rpx; font-weight: 700; color: #1A2244; }
+.ad-sub { margin-top: 12rpx; font-size: 24rpx; color: #6A7799; }
+.ripple {
+  position: absolute;
+  left: 30%; bottom: 8%;
+  width: 200rpx; height: 200rpx;
+  border: 4rpx solid rgba(255,255,255,0.7);
+  border-radius: 50%;
+}
+.r1 { width: 160rpx; height: 160rpx; bottom: 8%; opacity: 0.6; }
+.r2 { width: 220rpx; height: 220rpx; bottom: 8%; left: 28%; opacity: 0.4; }
+
+.tip-card {
+  margin: -24rpx 32rpx 0;
+  background: rgba(28, 43, 95, 0.8);
+  color: #fff;
+  border-radius: 28rpx;
+  padding: 18rpx 24rpx;
+  display: flex; align-items: center; gap: 16rpx;
+  position: relative;
+  z-index: 2;
+}
+.tip-icon { font-size: 32rpx; }
+.tip-text { font-size: 26rpx; }
+
+.challenge {
+  margin: 24rpx 32rpx 0;
+  padding: 28rpx;
+  background: #fff;
+}
+.ch-head {
+  display: flex; align-items: center; gap: 12rpx;
+  margin-bottom: 24rpx;
+}
+.ch-title { font-size: 28rpx; font-weight: 700; color: #1A2244; }
+.ricon { font-size: 28rpx; }
+
+.ch-flow {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #F4F7FE;
+  border-radius: 24rpx;
+  padding: 24rpx;
+  margin-bottom: 28rpx;
+}
+.flow-card {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center;
+}
+.flow-name { font-size: 22rpx; color: #6A7799; }
+.flow-lv { margin-top: 8rpx; display: flex; align-items: center; gap: 8rpx; }
+.lv { font-size: 26rpx; color: #2C7BFF; font-weight: 700; }
+.lv.next { color: #6C5CFF; font-size: 30rpx; }
+.arrow { color: #B8C2DD; font-size: 28rpx; }
+.flow-target { margin-top: 8rpx; font-size: 26rpx; color: #FF8A3D; font-weight: 700; }
+.flow-card.unlock {
+  text-align: center;
+}
+.flow-arrow {
+  width: 56rpx;
+  text-align: center;
+  color: #B8C2DD;
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.btn-primary { width: 100%; }
+.arrow-r {
+  margin-left: 12rpx;
+  width: 44rpx; height: 44rpx;
+  border-radius: 22rpx;
+  background: rgba(255,255,255,0.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32rpx;
+  font-weight: 300;
+  line-height: 1;
+}
+.foot-tip {
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  color: #6A7799;
+}

@@ -1,0 +1,197 @@
+.intro {
+  position: relative;
+  width: 100vw;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #1E2FB8 0%, #3756E8 35%, #5C84FF 65%, #7AB1FF 100%);
+  padding-top: 200rpx;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sky {
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+.star {
+  position: absolute; width: 8rpx; height: 8rpx; background: #fff; border-radius: 50%;
+  box-shadow: 0 0 12rpx #fff;
+}
+.s1 { top: 8%; left: 12%; }
+.s2 { top: 14%; right: 14%; width: 6rpx; height: 6rpx; }
+.s3 { top: 28%; left: 70%; }
+.s4 { top: 6%; left: 48%; width: 5rpx; height: 5rpx; }
+.s5 { top: 22%; right: 6%; width: 5rpx; height: 5rpx; }
+
+.brand {
+  text-align: center;
+  margin: 0 48rpx 48rpx;
+}
+.brand-title {
+  font-size: 88rpx;
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 8rpx;
+  text-shadow: 0 8rpx 32rpx rgba(0,0,0,0.25);
+}
+.brand-sub {
+  margin-top: 18rpx;
+  color: rgba(255,255,255,0.92);
+  font-size: 26rpx;
+  letter-spacing: 2rpx;
+}
+
+.bridge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 24rpx 48rpx 0;
+  gap: 12rpx;
+}
+.bridge-card {
+  width: 220rpx; height: 280rpx;
+  border-radius: 32rpx;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  position: relative;
+  box-shadow: 0 12rpx 36rpx rgba(0,0,0,0.18);
+}
+.bridge-card.real {
+  background: #fff;
+}
+.bridge-card.real .real-avatar {
+  width: 160rpx; height: 160rpx; border-radius: 24rpx;
+  background: linear-gradient(135deg, #FFE9D9, #FFD1B8);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 90rpx;
+}
+.bridge-card.real .bridge-label {
+  margin-top: 16rpx;
+  color: #1A2244;
+  font-size: 26rpx;
+  font-weight: 600;
+  background: rgba(255,255,255,0.8);
+  padding: 6rpx 18rpx;
+  border-radius: 24rpx;
+  position: absolute;
+  bottom: 24rpx;
+}
+.bridge-card.digital {
+  background: linear-gradient(135deg, #0F0A2E 0%, #2D1B69 100%);
+  border: 4rpx solid rgba(255,255,255,0.18);
+}
+.bridge-card.digital .digital-avatar {
+  width: 160rpx; height: 160rpx; border-radius: 24rpx;
+  background: linear-gradient(135deg, #6F8BFF, #3DD3FF);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  font-size: 90rpx;
+}
+.bridge-card.digital .ring {
+  position: absolute;
+  width: 220rpx; height: 220rpx;
+  border: 2rpx solid rgba(255,255,255,0.4);
+  border-radius: 50%;
+  left: -30rpx; top: -30rpx;
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  animation: spin 5s linear infinite;
+}
+.bridge-card.digital .bridge-label {
+  margin-top: 16rpx;
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 600;
+  background: rgba(0,0,0,0.4);
+  padding: 6rpx 18rpx;
+  border-radius: 24rpx;
+  position: absolute;
+  bottom: 24rpx;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.arrow {
+  display: flex; align-items: center;
+  font-size: 40rpx;
+  color: #fff;
+  padding: 0 8rpx;
+  position: relative;
+}
+.arrow-r {
+  margin-left: 16rpx;
+  font-size: 40rpx;
+  font-weight: 300;
+}
+.arrow-light {
+  width: 60rpx; height: 4rpx;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  margin-right: 12rpx;
+}
+
+.features {
+  margin: 48rpx 32rpx 0;
+  background: rgba(255,255,255,0.16);
+  backdrop-filter: blur(20rpx);
+  border-radius: 28rpx;
+  padding: 24rpx 0;
+  display: flex;
+  justify-content: space-around;
+  border: 2rpx solid rgba(255,255,255,0.25);
+}
+.feature {
+  display: flex; flex-direction: column;
+  align-items: center;
+  width: 33%;
+}
+.ficon {
+  width: 88rpx; height: 88rpx;
+  border-radius: 24rpx;
+  background: rgba(255,255,255,0.95);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 44rpx;
+  margin-bottom: 12rpx;
+}
+.ft { color: #fff; font-size: 26rpx; font-weight: 600; }
+.fd { color: rgba(255,255,255,0.85); font-size: 22rpx; margin-top: 4rpx; }
+
+.spacer { flex: 1; }
+
+.cta-wrap {
+  position: relative;
+  z-index: 2;
+  padding: 0 48rpx 24rpx;
+}
+.privacy {
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 18rpx;
+  color: rgba(255,255,255,0.85);
+  font-size: 22rpx;
+}
+.lock { margin-right: 8rpx; }
+
+.sea {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 280rpx;
+  overflow: hidden;
+  pointer-events: none;
+}
+.wave {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  height: 200rpx;
+  border-radius: 50%;
+}
+.w1 {
+  background: rgba(255,255,255,0.3);
+  bottom: -120rpx;
+}
+.w2 {
+  background: rgba(255,255,255,0.45);
+  bottom: -180rpx;
+}

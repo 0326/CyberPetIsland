@@ -1,0 +1,152 @@
+<navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
+
+<view wx:if="{{!hasPet && !loading}}" class="empty" style="padding-top:{{navBarHeight + 80}}px;">
+  <view class="empty-emoji">🐾</view>
+  <view class="empty-title">还没有宠物上岛</view>
+  <view class="empty-sub">先创建数字分身，开启赛博宠物生活</view>
+  <button class="btn-primary" style="margin:48rpx 80rpx 0;" bindtap="goCreate">去创建身份</button>
+</view>
+
+<view wx:if="{{hasPet}}" class="home">
+  <!-- 头图渐变 -->
+  <view class="home-bg"></view>
+
+  <!-- 头部信息 -->
+  <view class="home-hd" style="padding-top:{{navBarHeight + 24}}px;">
+    <view class="hd-left">
+      <view class="pet-avatar">
+        <block wx:if="{{pet.avatar}}">
+          <image class="pet-img" src="{{pet.avatar}}" mode="aspectFill"></image>
+        </block>
+        <block wx:else>
+          <view class="pet-emoji">{{speciesEmoji[pet.species] || '🐾'}}</view>
+        </block>
+      </view>
+      <view class="pet-meta">
+        <view class="pet-name">{{pet.name}} <text class="rename">✎</text></view>
+        <view class="pet-life">Digital Life · 第 {{pet.digitalLifeDays}} 天</view>
+      </view>
+    </view>
+    <view class="hd-right">
+      <view class="icon-btn" bindtap="goProfile">⋯</view>
+    </view>
+  </view>
+
+  <!-- 真实 vs 数字 -->
+  <view class="vs">
+    <view class="vs-card real">
+      <block wx:if="{{pet.avatar}}">
+        <image class="vs-img" src="{{pet.avatar}}" mode="aspectFill"></image>
+      </block>
+      <block wx:else><view class="vs-emoji">{{speciesEmoji[pet.species] || '🐾'}}</view></block>
+      <view class="vs-label">真实的它</view>
+    </view>
+    <view class="vs-circle">
+      <view class="vs-circle-inner">
+        <text>现实</text>
+        <text>⇋</text>
+        <text>数字</text>
+      </view>
+    </view>
+    <view class="vs-card digital">
+      <block wx:if="{{pet.avatar}}">
+        <image class="vs-img" src="{{pet.avatar}}" mode="aspectFill"></image>
+      </block>
+      <block wx:else><view class="vs-emoji">🤖</view></block>
+      <view class="vs-label">数字分身</view>
+    </view>
+  </view>
+
+  <!-- 今日状态 -->
+  <view class="card status">
+    <view class="card-title">今日状态</view>
+    <view class="status-row">
+      <view class="status-item">
+        <view class="status-icon" style="color:#FF6FAE;">❤</view>
+        <view class="status-meta">
+          <view class="status-label">活力</view>
+          <view class="status-value">{{pet.status.energy}}</view>
+        </view>
+      </view>
+      <view class="status-item">
+        <view class="status-icon" style="color:#FFC83D;">☺</view>
+        <view class="status-meta">
+          <view class="status-label">心情</view>
+          <view class="status-value">{{pet.status.mood}}</view>
+        </view>
+      </view>
+      <view class="status-item">
+        <view class="status-icon" style="color:#2BD9C2;">🌐</view>
+        <view class="status-meta">
+          <view class="status-label">探索欲</view>
+          <view class="status-value">{{pet.status.exploration}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 技能 -->
+  <view class="card skills">
+    <view class="card-title row between">
+      <text>技能 <text class="t-12 t-3">ⓘ</text></text>
+      <text class="card-more" bindtap="goProfile">查看全部 ›</text>
+    </view>
+    <view class="skills-grid">
+      <block wx:for="{{pet.skills}}" wx:key="key">
+        <view class="skill-card {{item.locked?'locked':''}}" data-skill="{{item}}" bindtap="goSkill">
+          <view class="skill-icon">
+            <block wx:if="{{item.locked}}">🔒</block>
+            <block wx:else>{{item.key==='swim'?'🏊':item.key==='run'?'🏃':item.key==='frisbee'?'🪃':'🦘'}}</block>
+          </view>
+          <view class="skill-name">{{item.name}}</view>
+          <view wx:if="{{!item.locked}}" class="skill-level">Lv.{{item.level}}</view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 同步按钮 -->
+  <view class="sync-cta" bindtap="goSync">
+    <text>同步今天的现实生活</text>
+    <view class="sync-arrow">›</view>
+  </view>
+
+  <!-- 动态 -->
+  <view class="card dynamic">
+    <view class="card-title row between">
+      <text>今日动态</text>
+      <text class="card-more" bindtap="goStory">更多 ›</text>
+    </view>
+    <view wx:if="{{!dynamicList.length}}" class="dynamic-empty">
+      还没有同步记录，去同步第一条现实生活吧
+    </view>
+    <view wx:else class="dynamic-list">
+      <block wx:for="{{dynamicList}}" wx:key="time">
+        <view class="dynamic-item">
+          <view class="dynamic-time">{{item.time}}</view>
+          <view class="dynamic-card">
+            <view class="dynamic-thumb">
+              <block wx:if="{{item.thumb}}">
+                <image class="dynamic-thumb-img" src="{{item.thumb}}" mode="aspectFill"></image>
+              </block>
+              <block wx:else>
+                <view class="dynamic-icon">{{item.icon}}</view>
+              </block>
+            </view>
+            <view class="dynamic-meta">
+              <view class="dynamic-title">{{item.title}}</view>
+              <view class="dynamic-sub">{{item.sub}}</view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="safe-bottom" style="height:160rpx;"></view>
+</view>
+
+<!-- 底部 Tab 占位 -->
+<view class="tabbar-placeholder">
+  <view class="empty-tab"></view>
+</view>

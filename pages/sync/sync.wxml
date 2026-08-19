@@ -1,0 +1,130 @@
+<navbar title="" icon-color="#1A2244"></navbar>
+
+<view class="container" style="padding-top:{{navbarHeight + 24}}px;">
+  <view class="hero">
+    <view class="hero-title">把现实中的它，同步到岛上</view>
+    <view class="hero-sub">记录它的每一个精彩瞬间，让岛上的它一起成长</view>
+    <view class="hero-spark">✨</view>
+  </view>
+
+  <!-- 上传选项 -->
+  <view class="tabs">
+    <block wx:for="{{tabs}}" wx:key="key">
+      <view class="tab {{tabIndex===index?'active':''}}" data-idx="{{index}}" bindtap="pickTab">
+        <view class="tab-icon">
+          <block wx:if="{{item.key==='shoot'}}">🎥</block>
+          <block wx:elif="{{item.key==='upload'}}">📁</block>
+          <block wx:else>🖼️</block>
+        </view>
+        <view class="tab-label">{{item.label}}</view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 媒体预览 -->
+  <view wx:if="{{mediaPath}}" class="video-preview card">
+    <view class="video-cover" bindtap="pickMedia">
+      <image class="cover-img" src="{{thumbPath || mediaPath}}" mode="aspectFill"></image>
+      <view class="play" wx:if="{{videoDuration}}">▶</view>
+    </view>
+    <view class="video-foot">
+      <text class="vname">{{pet.name}}的行为记录</text>
+      <text class="vdur" wx:if="{{videoDuration}}">{{videoDuration}}</text>
+      <text class="check">✔</text>
+    </view>
+  </view>
+
+  <view wx:else class="video-empty card" bindtap="pickMedia">
+    <view class="ve-emoji">🎬</view>
+    <view class="ve-tip">点击上传视频或照片</view>
+  </view>
+
+  <!-- AI 分析进度 -->
+  <view wx:if="{{analyzing}}" class="ai-card">
+    <view class="ai-head">
+      <text class="ai-spark">✨</text>
+      <text class="ai-title">{{stepText}}</text>
+      <text class="ai-spark">✨</text>
+    </view>
+    <view class="ai-progress">
+      <view class="ai-bar"><view class="ai-bar-fill" style="width:{{analyzingProgress}}%"></view></view>
+      <view class="ai-p">{{analyzingProgress}}%</view>
+    </view>
+  </view>
+
+  <!-- AI 识别结果 -->
+  <view wx:if="{{aiResult}}" class="ai-card">
+    <view class="ai-head">
+      <text class="ai-spark">✨</text>
+      <text class="ai-title">AI 识别结果</text>
+      <text class="ai-spark">✨</text>
+    </view>
+    <view class="ai-steps">
+      <view class="ai-step done">
+        <view class="ai-icon">🐾</view>
+        <view class="ai-label">识别宠物</view>
+      </view>
+      <view class="ai-arrow">→</view>
+      <view class="ai-step done">
+        <view class="ai-icon">🎯</view>
+        <view class="ai-label">行为识别</view>
+      </view>
+      <view class="ai-arrow">→</view>
+      <view class="ai-step done">
+        <view class="ai-icon">💦</view>
+        <view class="ai-label">{{aiResult.behavior}}</view>
+        <view class="ai-percent">{{aiResult.confidence}}%</view>
+      </view>
+    </view>
+    <view class="ai-note">
+      <text class="dot-live"></text>
+      <text>请确认后同步到数字宠物</text>
+    </view>
+  </view>
+
+  <!-- AI 不可用时手动确认 -->
+  <view wx:if="{{manualMode}}" class="ai-card">
+    <view class="ai-head">
+      <text class="ai-spark">✨</text>
+      <text class="ai-title">请确认这次现实行为</text>
+      <text class="ai-spark">✨</text>
+    </view>
+    <view class="manual-list">
+      <view
+        wx:for="{{manualOptions}}"
+        wx:key="key"
+        class="manual-item {{resultSkill.key===item.key?'active':''}}"
+        data-key="{{item.key}}"
+        bindtap="pickManual"
+      >
+        <text class="mi-icon">{{item.key==='swim'?'🏊':item.key==='run'?'🏃':item.key==='frisbee'?'🪃':'🦘'}}</text>
+        <text class="mi-name">{{item.name}}</text>
+        <text wx:if="{{resultSkill.key===item.key}}" class="mi-check">✔</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 解锁展示 -->
+  <view wx:if="{{resultSkill}}" class="unlock-card">
+    <view class="unlock-deco"></view>
+    <view class="unlock-body">
+      <view class="unlock-emoji">{{resultSkill.key==='swim'?'🏊':resultSkill.key==='run'?'🏃':resultSkill.key==='frisbee'?'🪃':'🦘'}}</view>
+      <view class="unlock-meta">
+        <view class="unlock-title">{{resultSkill.name}} Lv.{{resultSkill.nextLevel}} 待解锁</view>
+        <view class="unlock-sub">{{pet.name}}同步后将可以进入{{targetArea}}。</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="safe-bottom" style="height: 200rpx;"></view>
+</view>
+
+<view class="bottom-bar">
+  <button class="btn-primary" bindtap="onMainAction" disabled="{{analyzing || syncing}}">
+    <block wx:if="{{analyzing}}"><text>AI 分析中...</text></block>
+    <block wx:elif="{{syncing}}"><text>同步中...</text></block>
+    <block wx:elif="{{aiResult || manualMode}}"><text>同步到赛博宠物岛</text><text class="arrow-r">›</text></block>
+    <block wx:else><text>开始 AI 分析</text><text class="arrow-r">›</text></block>
+  </button>
+  <view class="foot-tip">🔒 我们将严格保护宠物信息，仅用于生成数字分身</view>
+</view>

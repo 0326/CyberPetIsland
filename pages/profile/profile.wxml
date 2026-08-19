@@ -1,0 +1,116 @@
+<navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
+
+<view class="profile">
+  <view class="bg"></view>
+  <view class="bg-fade"></view>
+
+  <view class="hd" style="padding-top:{{navBarHeight + 16}}px;">
+    <view class="title">
+      <block wx:if="{{pet}}">{{pet.name}}</block>
+      <block wx:else>我的宠物</block>
+      的数字生命
+    </view>
+    <view class="sub">每一段成长，都是独一无二的奇迹</view>
+  </view>
+
+  <!-- 未创建宠物 -->
+  <view wx:if="{{!pet}}" class="no-pet card">
+    <view class="np-emoji">🐾</view>
+    <view class="np-title">还没有宠物上岛</view>
+    <button class="btn-primary" style="margin-top:32rpx;" bindtap="goCreate">创建数字分身</button>
+  </view>
+
+  <view wx:if="{{pet}}" class="id-card">
+    <view class="id-deco"></view>
+    <view class="id-row">
+      <view class="id-pet">
+        <block wx:if="{{pet.avatar}}">
+          <image class="id-pet-img" src="{{pet.avatar}}" mode="aspectFill"></image>
+        </block>
+        <block wx:else>
+          <view class="id-avatar">🤖</view>
+        </block>
+      </view>
+      <view class="id-meta">
+        <view class="idl">Pet ID</view>
+        <view class="idv">{{pet.petId}}</view>
+        <view class="idl top">数字生命</view>
+        <view class="idv large">{{pet.digitalLifeDays}} <text class="day">天</text></view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{pet}}" class="row split">
+    <!-- 现实能力 -->
+    <view class="card half">
+      <view class="card-title">
+        <text class="ricon">🌊</text>
+        <text>Reality Skills</text>
+      </view>
+      <view wx:for="{{skills}}" wx:key="key" class="skill-row">
+        <view class="skill-row-l">
+          <text class="se">{{item.locked?'🔒':(item.key==='swim'?'🏊':item.key==='run'?'🏃':item.key==='frisbee'?'🪃':'🦘')}}</text>
+          <text class="sn">{{item.name}}</text>
+        </view>
+        <text wx:if="{{!item.locked}}" class="slv">Lv. {{item.level}}</text>
+        <text wx:else class="slv locked">Locked</text>
+      </view>
+    </view>
+
+    <!-- 性格 -->
+    <view class="card half">
+      <view class="card-title">
+        <text class="ricon">🐾</text>
+        <text>性格</text>
+      </view>
+      <view wx:for="{{traits}}" wx:key="key" class="trait-row">
+        <view class="tr-name">{{item.label}}</view>
+        <view class="tr-bar">
+          <view class="tr-fill" style="width:{{item.value}}%"></view>
+        </view>
+        <view class="tr-val">{{item.value}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{pet}}" class="row split">
+    <!-- 探索 -->
+    <view class="card half">
+      <view class="card-title">
+        <text class="ricon">📍</text>
+        <text>探索</text>
+      </view>
+      <view wx:for="{{explore}}" wx:key="name" class="exp-row">
+        <view class="exp-name">{{item.name}}</view>
+        <view class="exp-bar">
+          <view class="exp-fill" style="width:{{item.percent}}%"></view>
+        </view>
+        <view class="exp-val">{{item.percent}}%</view>
+      </view>
+    </view>
+
+    <!-- 记忆 -->
+    <view class="card half">
+      <view class="card-title">
+        <text class="ricon">📖</text>
+        <text>记忆</text>
+      </view>
+      <view class="mem-row">
+        <view class="mem-num">{{memories}}</view>
+        <view class="mem-name">个现实记忆</view>
+        <view class="mem-icon">📷</view>
+      </view>
+      <view class="mem-row">
+        <view class="mem-num">{{islandMemories}}</view>
+        <view class="mem-name">个岛屿记忆</view>
+        <view class="mem-icon">🏝️</view>
+      </view>
+      <button class="friends-btn" bindtap="goFriends">查看宠友关系</button>
+    </view>
+  </view>
+
+  <view class="safe-bottom" style="height:160rpx;"></view>
+</view>
+<view class="tabbar-placeholder">
+  <view class="empty-tab"></view>
+</view>

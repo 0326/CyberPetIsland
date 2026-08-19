@@ -1,0 +1,74 @@
+<navbar title="" icon-color="#1A2244"></navbar>
+
+<view class="container" style="padding-top:{{navbarHeight + 24}}px;">
+  <view class="row between center">
+    <view class="title">它想去更远的地方</view>
+    <view class="spark">✦</view>
+  </view>
+  <view class="sub">现实世界里，好奇心需要一次真实的尝试</view>
+
+  <!-- 未创建宠物 -->
+  <view wx:if="{{!pet}}" class="no-pet card">
+    <view class="np-emoji">🐾</view>
+    <view class="np-title">还没有宠物上岛</view>
+  </view>
+
+  <!-- 全部解锁 -->
+  <view wx:if="{{pet && !skill}}" class="all-done card">
+    <view class="ad-emoji">🎉</view>
+    <view class="ad-title">所有区域已解锁</view>
+    <view class="ad-sub">{{pet.name}}已经可以自由探索整座岛屿了</view>
+  </view>
+
+  <block wx:if="{{pet && skill}}">
+    <!-- 场景插画 -->
+    <view class="scene-art">
+      <view class="bg-grad"></view>
+      <view class="lake"></view>
+      <view class="city"></view>
+      <view class="rock rock-l"></view>
+      <view class="rock rock-r"></view>
+      <view class="palm">🌴</view>
+      <view class="main-pet">
+        <block wx:if="{{pet.avatar}}">
+          <image class="main-pet-img" src="{{pet.avatar}}" mode="aspectFill"></image>
+        </block>
+        <block wx:else>🤖</block>
+      </view>
+      <view class="ripple r1"></view>
+      <view class="ripple r2"></view>
+    </view>
+
+    <view class="tip-card">
+      <view class="tip-icon">{{skill.key==='swim'?'💦':skill.key==='run'?'🏃':skill.key==='frisbee'?'🪃':'🦘'}}</view>
+      <view class="tip-text">{{pet.name}}还没有「{{skill.name}}」能力，无法通过这片区域。</view>
+    </view>
+
+    <view class="challenge card">
+      <view class="ch-head">
+        <text class="ricon">🌊</text>
+        <text class="ch-title">和 {{pet.name}} 完成一次真实的「{{skill.name}}」体验</text>
+      </view>
+      <view class="ch-flow">
+        <view class="flow-card">
+          <view class="flow-name">{{skill.name}}能力</view>
+          <view class="flow-lv">
+            <text class="lv">Lv.{{skillLevel}}</text>
+            <text class="arrow">→</text>
+            <text class="lv next">Lv.{{skillLevel + 1}}</text>
+          </view>
+        </view>
+        <view class="flow-arrow">⇢</view>
+        <view class="flow-card unlock">
+          <view class="flow-name">解锁</view>
+          <view class="flow-target">🌴 {{targetArea}}</view>
+        </view>
+      </view>
+      <button class="btn-primary" bindtap="start">
+        <text>带它去现实里完成</text>
+        <view class="arrow-r">›</view>
+      </button>
+      <view class="foot-tip">❤ 数字世界的经历，也会成为你们现实生活的新故事。</view>
+    </view>
+  </block>
+</view>

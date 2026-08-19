@@ -1,0 +1,32 @@
+.navbar-wrap {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+}
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24rpx;
+  position: relative;
+}
+.navbar-side { width: 80rpx; display: flex; align-items: center; }
+.back-btn {
+  width: 56rpx; height: 56rpx;
+  border-radius: 28rpx;
+  background: rgba(255,255,255,0.4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 48rpx;
+  font-weight: 300;
+}
+.navbar-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 34rpx;
+  font-weight: 700;
+  white-space: nowrap;
+  max-width: 480rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

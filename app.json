@@ -1,0 +1,59 @@
+{
+  "pages": [
+    "pages/intro/intro",
+    "pages/index/index",
+    "pages/create/create",
+    "pages/sync/sync",
+    "pages/island/island",
+    "pages/scene/scene",
+    "pages/story/story",
+    "pages/friends/friends",
+    "pages/profile/profile",
+    "pages/challenge/challenge"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationStyle": "custom",
+    "backgroundColor": "#0B1B3F"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#7A8AA8",
+    "selectedColor": "#2C7BFF",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/island/island",
+        "text": "岛屿"
+      },
+      {
+        "pagePath": "pages/story/story",
+        "text": "故事"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "renderer": "skyline",
+  "rendererOptions": {
+    "skyline": {
+      "defaultDisplayBlock": true,
+      "defaultContentBox": true,
+      "tagNameStyleIsolation": "legacy",
+      "disableABTest": true,
+      "sdkVersionBegin": "3.0.0",
+      "sdkVersionEnd": "15.255.255"
+    }
+  },
+  "componentFramework": "glass-easel",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

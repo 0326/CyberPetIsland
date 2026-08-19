@@ -1,0 +1,92 @@
+<navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
+
+<view class="story">
+  <view class="sky">
+    <view class="star s1"></view>
+    <view class="star s2"></view>
+    <view class="star s3"></view>
+  </view>
+
+  <view class="hd" style="padding-top:{{navBarHeight + 16}}px;">
+    <view class="title">
+      <block wx:if="{{pet}}">{{pet.name}}</block>
+      <block wx:else>我的宠物</block>
+      今天
+    </view>
+    <view class="sub">
+      <block wx:if="{{pet}}">看看{{pet.name}}在赛博宠物岛的精彩一天</block>
+      <block wx:else>看看它在赛博宠物岛的精彩一天</block>
+    </view>
+    <view wx:if="{{pet}}" class="avatar">
+      <view class="a-circle">
+        <block wx:if="{{pet.avatar}}">
+          <image class="a-circle-img" src="{{pet.avatar}}" mode="aspectFill"></image>
+        </block>
+        <block wx:else>🤖</block>
+      </view>
+      <view class="a-name">{{pet.name}}</view>
+    </view>
+  </view>
+
+  <!-- 空态：还没有故事 -->
+  <view wx:if="{{!story}}" class="empty card">
+    <view class="empty-emoji">📖</view>
+    <view class="empty-title">今天还没有故事</view>
+    <view class="empty-sub">同步一次现实行为，或让宠物在岛上自主探索，故事就会在这里出现</view>
+    <view class="empty-actions">
+      <button class="ea-btn primary" bindtap="goSync">同步现实行为</button>
+      <button class="ea-btn ghost" bindtap="goIsland">去岛上看看</button>
+    </view>
+  </view>
+
+  <!-- 时间轴 -->
+  <view wx:if="{{story}}" class="timeline card">
+    <block wx:for="{{todayItems}}" wx:key="time">
+      <view class="t-row">
+        <view class="t-time">{{item.time}}</view>
+        <view class="t-track">
+          <view class="t-dot"></view>
+          <view wx:if="{{index < todayItems.length-1}}" class="t-line"></view>
+        </view>
+        <view class="t-card">
+          <view class="t-icon">🤖</view>
+          <view class="t-meta">
+            <view class="t-title">{{item.title}}</view>
+            <view class="t-desc">{{item.desc}}</view>
+            <view class="t-tag" wx:if="{{item.tag}}">📍 {{item.tag}}</view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 今日心情 -->
+  <view wx:if="{{story}}" class="mood card">
+    <view class="mood-title">今日心情</view>
+    <view class="mood-row">
+      <view class="mood-quote">
+        <view class="qmark">"</view>
+        <view class="qtext">{{quote}}</view>
+      </view>
+      <view class="mood-pet">
+        <view class="mp-bg"></view>
+        <block wx:if="{{pet && pet.avatar}}">
+          <image class="mp-img" src="{{pet.avatar}}" mode="aspectFill"></image>
+        </block>
+        <block wx:else>
+          <view class="mp-icon">🤖</view>
+        </block>
+        <view class="mp-heart">❤</view>
+      </view>
+    </view>
+    <view class="mood-foot">
+      <text class="spark">✨</text>
+      <text class="ft">AI 生成内容</text>
+    </view>
+  </view>
+
+  <view class="safe-bottom" style="height:180rpx;"></view>
+</view>
+<view class="tabbar-placeholder">
+  <view class="empty-tab"></view>
+</view>

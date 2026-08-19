@@ -1,0 +1,88 @@
+<navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
+
+<view class="island">
+  <view class="sky">
+    <view class="cloud c1"></view>
+    <view class="cloud c2"></view>
+    <view class="star s1"></view>
+    <view class="star s2"></view>
+  </view>
+
+  <view class="hd" style="padding-top:{{navbarHeight + 16}}px;">
+    <view class="title">赛博宠物岛</view>
+    <view class="subtitle">让真实的它，在 AI 世界拥有另一种生活</view>
+  </view>
+
+  <!-- 地图 -->
+  <view class="map">
+    <view class="terrain land-mid"></view>
+    <view class="terrain land-left"></view>
+    <view class="terrain land-right"></view>
+    <view class="mountain"></view>
+    <view class="tree t1"></view>
+    <view class="tree t2"></view>
+    <view class="tree t3"></view>
+    <view class="wave-bg"></view>
+
+    <!-- 区域标签（解锁状态来自云端技能数据） -->
+    <block wx:for="{{areas}}" wx:key="key">
+      <view
+        class="area-pin {{item.key==='town'?'center-pin':''}}"
+        style="left:{{item.pos.left}}%;top:{{item.pos.top}}%;"
+        data-key="{{item.key}}"
+        bindtap="tapArea"
+      >
+        <view class="pin {{item.unlocked?(item.key==='town'?'town-pin':item.key==='grass'?'grass-pin':item.key==='bay'?'bay-pin':''):'cloud-pin'}}">
+          <text class="paw">{{item.unlocked?item.emoji:'🔒'}}</text>
+          <text class="pname">{{item.name}}</text>
+          <text wx:if="{{!item.unlocked}}" class="psub">未解锁</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 我的宠物（位置由其当前能力决定） -->
+    <view wx:if="{{pet && currentArea}}" class="pet-tile" style="left:{{currentArea.pos.left + 2}}%;top:{{currentArea.pos.top - 10}}%;">
+      <view class="pet-circle">
+        <block wx:if="{{pet.avatar}}">
+          <image class="pet-circle-img" src="{{pet.avatar}}" mode="aspectFill"></image>
+        </block>
+        <block wx:else>🤖</block>
+      </view>
+      <view class="pet-loc">在{{currentArea.name}}</view>
+    </view>
+
+    <!-- 其他真实用户的宠物 -->
+    <block wx:for="{{otherPets}}" wx:key="name">
+      <view class="pet-tile other" style="left:{{item.spot.left}}%;top:{{item.spot.top}}%;">
+        <view class="pet-circle alt">
+          <block wx:if="{{item.avatar}}">
+            <image class="pet-circle-img" src="{{item.avatar}}" mode="aspectFill"></image>
+          </block>
+          <block wx:else>{{item.emoji}}</block>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 邀请条（来自关系最深的宠友，无好友时隐藏） -->
+  <view wx:if="{{inviter}}" class="invite" bindtap="goInvite">
+    <view class="invite-avatar">
+      <block wx:if="{{inviter.avatar}}">
+        <image class="invite-avatar-img" src="{{inviter.avatar}}" mode="aspectFill"></image>
+      </block>
+      <block wx:else>🐾</block>
+    </view>
+    <view class="invite-meta">
+      <view class="invite-title">{{inviter.name}} 邀请 {{pet.name}}</view>
+      <view class="invite-sub">一起去{{inviter.area}}</view>
+    </view>
+    <button class="go-btn">去看看</button>
+  </view>
+
+  <view wx:if="{{!pet}}" class="no-pet-tip">还没有宠物上岛，去首页创建数字分身吧</view>
+
+  <view class="safe-bottom" style="height:180rpx;"></view>
+</view>
+<view class="tabbar-placeholder">
+  <view class="empty-tab"></view>
+</view>

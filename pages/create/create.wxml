@@ -1,0 +1,168 @@
+<navbar title="创建身份" icon-color="#1A2244"></navbar>
+
+<view class="container" style="padding-top:{{navbarHeight + 24}}px;">
+  <view class="hero">
+    <view class="hero-title">创建它的数字身份</view>
+    <view class="hero-sparkle">✨</view>
+  </view>
+
+  <!-- 上传照片 -->
+  <view class="section">
+    <view class="section-title">上传宠物照片 <text class="help">?</text></view>
+    <view class="photo-grid">
+      <block wx:for="{{photos}}" wx:key="*this">
+        <view class="photo-slot {{item?'filled':'empty'}}" data-idx="{{index}}" bindtap="addPhoto">
+          <block wx:if="{{item}}">
+            <image class="photo-img" src="{{item}}" mode="aspectFill"></image>
+          </block>
+          <block wx:else>
+            <view class="camera">📷</view>
+            <view class="add-tip">添加照片</view>
+          </block>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 基础信息 -->
+  <view class="section">
+    <view class="section-title">填写基础信息</view>
+    <view class="form-grid">
+      <view class="form-cell">
+        <view class="form-left">
+          <view class="ficon">🐾</view>
+          <view class="fname">宠物名字</view>
+        </view>
+        <input class="name-input" placeholder="请输入名字" placeholder-class="ph" value="{{name}}" bindinput="onName" />
+      </view>
+      <view class="form-cell">
+        <view class="form-left">
+          <view class="ficon">🐱</view>
+          <view class="fname">物种</view>
+        </view>
+        <picker bindchange="pickSpecies" value="{{speciesIndex}}" range="{{speciesList}}">
+          <view class="form-value {{speciesIndex<0?'placeholder':''}}">{{speciesIndex<0?'请选择':speciesList[speciesIndex]}}</view>
+        </picker>
+      </view>
+      <view class="form-cell">
+        <view class="form-left">
+          <view class="ficon">🏷️</view>
+          <view class="fname">品种</view>
+        </view>
+        <picker bindchange="pickBreed" value="{{breedIndex}}" range="{{breedList}}">
+          <view class="form-value {{breedIndex<0?'placeholder':''}}">{{breedIndex<0?'请选择':breedList[breedIndex]}}</view>
+        </picker>
+      </view>
+      <view class="form-cell">
+        <view class="form-left">
+          <view class="ficon">📅</view>
+          <view class="fname">年龄</view>
+        </view>
+        <picker bindchange="pickAge" value="{{ageRangeIndex}}" range="{{ageRanges}}">
+          <view class="form-value">{{ageRanges[ageRangeIndex]}}</view>
+        </picker>
+      </view>
+      <view class="form-cell">
+        <view class="form-left">
+          <view class="ficon">⚧</view>
+          <view class="fname">性别</view>
+        </view>
+        <picker bindchange="pickGender" value="{{genderIndex}}" range="{{genders}}">
+          <view class="form-value">{{genders[genderIndex]}}</view>
+        </picker>
+      </view>
+    </view>
+  </view>
+
+  <!-- 基础性格 -->
+  <view class="section">
+    <view class="section-title">它的基础性格（主人最了解它）</view>
+    <view class="trait-form card">
+      <view class="trait-item" wx:for="{{traitList}}" wx:key="key">
+        <view class="trait-head">
+          <text class="trait-name">{{item.label}}</text>
+          <text class="trait-val">{{personality[item.key]}}</text>
+        </view>
+        <slider
+          min="10"
+          max="100"
+          step="5"
+          value="{{personality[item.key]}}"
+          activeColor="#2C7BFF"
+          backgroundColor="#E6ECFB"
+          block-size="20"
+          data-key="{{item.key}}"
+          bindchange="onTrait"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- 预览 -->
+  <view wx:if="{{preview}}" class="preview card">
+    <view class="preview-hd">
+      <view class="label">AI 预览数字分身</view>
+    </view>
+    <view class="preview-body">
+      <view class="pavatar">
+        <view class="pring"></view>
+        <block wx:if="{{preview.avatar}}">
+          <image class="pavatar-img" src="{{preview.avatar}}" mode="aspectFill"></image>
+        </block>
+        <block wx:else>
+          <view class="pemoji">🤖</view>
+        </block>
+      </view>
+      <view class="pmeta">
+        <view class="pid-row">
+          <text class="pid-label">Pet ID</text>
+          <text class="pid">#{{preview.petId}}</text>
+        </view>
+        <view class="pname">{{preview.name}} <text class="edit">✎</text></view>
+        <view class="ptraits">
+          <text wx:for="{{preview.topTraits}}" wx:key="key" class="trait">
+            <text class="dot" style="background:#2C7BFF"></text>{{item.label}}
+          </text>
+        </view>
+        <view class="pskills">
+          <text class="skill">{{preview.species}}</text>
+          <text wx:if="{{preview.breed}}" class="skill">{{preview.breed}}</text>
+          <text class="skill">{{preview.ageRange}}</text>
+          <text class="skill">{{preview.gender}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="preview-foot">
+      <view class="analyze-text">
+        <text class="dot-live"></text>
+        分身档案已写入云端，准备上岛
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{analyzing}}" class="analyzing">
+    <view class="bar">
+      <view class="bar-fill" style="width:{{analyzingProgress}}%"></view>
+    </view>
+    <view class="atxt">{{stepText}}... {{analyzingProgress}}%</view>
+  </view>
+
+  <view class="bottom-spacer"></view>
+</view>
+
+<!-- 底部 CTA -->
+<view wx:if="{{!preview}}" class="bottom-bar">
+  <button class="btn-primary" bindtap="generate">
+    <text>生成数字分身</text>
+    <text class="spark">✨</text>
+  </button>
+  <view class="foot-tip">🔒 我们将严格保护宠物信息，仅用于生成数字分身</view>
+</view>
+
+<view wx:if="{{preview}}" class="bottom-bar">
+  <button class="btn-primary" bindtap="goIsland">
+    <text>让它开启岛上生活</text>
+    <text class="arrow-r">›</text>
+  </button>
+  <view class="foot-tip">🔒 我们将严格保护宠物信息，仅用于生成数字分身</view>
+</view>

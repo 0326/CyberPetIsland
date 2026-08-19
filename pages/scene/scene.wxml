@@ -1,0 +1,93 @@
+<navbar title="{{areaName}}" transparent="{{true}}" icon-color="#fff"></navbar>
+
+<view class="scene">
+  <!-- 背景层 -->
+  <view class="sky-layer"></view>
+  <view class="far-mountain"></view>
+  <view class="city"></view>
+  <view class="sea-layer"></view>
+  <view class="wave w1"></view>
+  <view class="wave w2"></view>
+  <view class="wave w3"></view>
+  <view class="palm p1">🌴</view>
+  <view class="palm p2">🌴</view>
+
+  <view class="meta" style="padding-top:{{navbarHeight + 16}}px;">
+    <view class="weather">{{weather}}</view>
+    <view class="sub">宠物正在这里自由探索</view>
+  </view>
+
+  <!-- 宠物状态行 -->
+  <view wx:if="{{pet}}" class="status-row card">
+    <view class="pet-mini">
+      <view class="pm-avatar">
+        <block wx:if="{{pet.avatar}}">
+          <image class="pm-avatar-img" src="{{pet.avatar}}" mode="aspectFill"></image>
+        </block>
+        <block wx:else>🤖</block>
+      </view>
+      <view class="pm-name">{{pet.name}}</view>
+    </view>
+    <view class="attrs">
+      <view class="attr attr-3">⚡ 活力 {{pet.status.energy}}</view>
+      <view class="attr attr-2">😊 心情 {{pet.status.mood}}</view>
+    </view>
+  </view>
+
+  <!-- 主舞台：遇见的宠友 -->
+  <view class="stage">
+    <view class="petA pet-on-left">
+      <block wx:if="{{pet && pet.avatar}}">
+        <image class="stage-img" src="{{pet.avatar}}" mode="aspectFill"></image>
+      </block>
+      <block wx:else>🤖</block>
+    </view>
+    <view class="label pet-label-a">{{pet.name}}</view>
+
+    <block wx:if="{{meetPets.length}}">
+      <view class="petB pet-on-right">
+        <block wx:if="{{meetPets[0].avatar}}">
+          <image class="stage-img" src="{{meetPets[0].avatar}}" mode="aspectFill"></image>
+        </block>
+        <block wx:else>🐾</block>
+      </view>
+      <view class="label pet-label-b">{{meetPets[0].name}}</view>
+    </block>
+  </view>
+
+  <!-- 遇见提示 -->
+  <view wx:if="{{meetPets.length}}" class="meet-tip">
+    <text class="meet-spark">✨</text>
+    <text>{{pet.name}}遇见了{{meetPets[0].name}}（{{meetPets[0].relation}}），关系正在加深</text>
+  </view>
+  <view wx:else class="meet-tip">
+    <text class="meet-spark">🐾</text>
+    <text>这里暂时没有其他宠物，{{pet.name ? pet.name : '它'}}正在独自探索</text>
+  </view>
+
+  <!-- 记录卡 -->
+  <view class="record-card card">
+    <view class="row between">
+      <text class="rt">事件记录</text>
+      <text class="rt-p" wx:if="{{events.length}}">{{eventIndex + 1}}/{{events.length}}</text>
+    </view>
+
+    <block wx:if="{{events.length}}">
+      <view class="record-title">✨ {{events[eventIndex].title}} ✨</view>
+      <view class="record-desc">{{events[eventIndex].desc}}</view>
+      <view class="record-tag" wx:if="{{events[eventIndex].tag}}">📍 {{events[eventIndex].tag}}</view>
+    </block>
+    <block wx:else>
+      <view class="record-title">✨ 自主探索中 ✨</view>
+      <view class="record-desc">{{pet.name}}正在{{areaName}}自由探索，同步一次现实行为可以产生新的故事。</view>
+    </block>
+
+    <view class="record-actions">
+      <button class="rec-btn outline" bindtap="goChallenge">现实挑战</button>
+      <button class="rec-btn primary" bindtap="goFriends">查看关系</button>
+    </view>
+    <view class="record-foot">🔒 你正在观察宠物的自主行为，不可直接操控</view>
+  </view>
+
+  <view class="safe-bottom" style="height:120rpx;"></view>
+</view>

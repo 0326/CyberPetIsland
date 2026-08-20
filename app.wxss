@@ -14,7 +14,9 @@ page {
   --c-mint: #2BD9C2;
   --c-yellow: #FFC83D;
 
-  background: var(--c-bg);
+  /* 沉浸式需求：page 背景透明，让 fixed navbar 透过去能看到各页面自定义的渐变背景。
+     非沉浸式页面（create/sync/challenge/friends）由 .container 自带背景色铺满。 */
+  background: transparent;
   color: var(--c-text);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
   font-size: 28rpx;
@@ -31,6 +33,7 @@ button::after { border: none; }
 .container {
   min-height: 100vh;
   padding: 0 32rpx 48rpx;
+  background: var(--c-bg);
 }
 
 /* 通用卡片 */
@@ -118,5 +121,20 @@ button::after { border: none; }
 
 /* 安全区 */
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+/* Tab 页底部占位：悬浮 tab-bar(110rpx) + 底部间隙(16rpx) + 安全区 */
+.tab-safe {
+  height: calc(200rpx + env(safe-area-inset-bottom));
+}
+
+/* 浅色页面顶部通栏渐变（沉浸式导航背景） */
+.top-glow {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 420rpx;
+  background: linear-gradient(180deg, #DDE8FF 0%, rgba(221, 232, 255, 0.55) 55%, rgba(221, 232, 255, 0) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
 
 .divider { width: 100%; height: 1rpx; background: var(--c-border); }

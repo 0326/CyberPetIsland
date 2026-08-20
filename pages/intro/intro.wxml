@@ -1,6 +1,6 @@
-<navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
+<view class="intro" style="padding-top:{{navBarHeight + 80}}px;">
+  <navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
 
-<view class="intro">
   <!-- 顶部星空 -->
   <view class="sky">
     <view class="star s1"></view>

@@ -2,8 +2,8 @@
   position: relative;
   width: 100vw;
   min-height: 100vh;
+  /* 蓝色背景从屏幕最顶部开始延伸到状态栏下，实现真正沉浸式通栏 */
   background: linear-gradient(180deg, #1E2FB8 0%, #3756E8 35%, #5C84FF 65%, #7AB1FF 100%);
-  padding-top: 200rpx;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -105,7 +105,8 @@
 .cta-wrap {
   position: relative;
   z-index: 2;
-  padding: 0 48rpx 24rpx;
+  /* 底部安全区：避开全面屏 Home Indicator */
+  padding: 0 48rpx calc(24rpx + env(safe-area-inset-bottom));
 }
 .privacy {
   display: flex; align-items: center; justify-content: center;

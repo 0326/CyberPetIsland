@@ -191,11 +191,3 @@
 }
 .spark { color: #6C5CFF; font-size: 22rpx; }
 .ft { font-size: 22rpx; color: #6A7799; }
-
-.tabbar-placeholder {
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
-  height: 140rpx;
-  pointer-events: none;
-}
-.empty-tab { height: 110rpx; }

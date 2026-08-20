@@ -1,11 +1,12 @@
 <view class="navbar-wrap" style="padding-top:{{statusBarHeight}}px;height:{{navBarHeight}}px;background:{{transparent?'transparent':'#fff'}};">
   <view class="navbar-inner" style="height:{{navContentHeight}}px;">
     <view class="navbar-side" wx:if="{{showBack}}">
-      <view class="back-btn" bindtap="goBack">
-        <text class="iconfont" style="color:{{iconColor}}">‹</text>
+      <view class="back-btn {{transparent ? 'on-dark' : 'on-light'}}" bindtap="goBack">
+        <text class="back-icon" style="color:{{iconColor}}">‹</text>
       </view>
     </view>
+    <view class="navbar-side" wx:else></view>
     <view class="navbar-title" wx:if="{{title}}" style="color:{{iconColor}}">{{title}}</view>
-    <view class="navbar-side" style="width:{{capsuleWidth}}px;"></view>
+    <view class="navbar-side" style="width:{{capsuleSpace}}px;"></view>
   </view>
 </view>

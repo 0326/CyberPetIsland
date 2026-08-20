@@ -1,6 +1,5 @@
-<navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
-
 <view class="profile">
+  <navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
   <view class="bg"></view>
   <view class="bg-fade"></view>
 
@@ -113,8 +112,5 @@
     </view>
   </view>
 
-  <view class="safe-bottom" style="height:160rpx;"></view>
-</view>
-<view class="tabbar-placeholder">
-  <view class="empty-tab"></view>
+  <view class="tab-safe"></view>
 </view>

@@ -1,6 +1,5 @@
-<navbar title="{{areaName}}" transparent="{{true}}" icon-color="#fff"></navbar>
-
 <view class="scene">
+  <navbar title="{{areaName}}" transparent="{{true}}" icon-color="#fff"></navbar>
   <image class="scene-bg" src="/assets/illustrations/blue-bay.jpg" mode="aspectFill"></image>
   <view class="scene-shade"></view>
 

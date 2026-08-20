@@ -11,17 +11,22 @@ Component({
     statusBarHeight: 0,
     navBarHeight: 0,
     navContentHeight: 0,
-    capsuleRight: 0,
-    capsuleWidth: 0
+    // 右侧胶囊占位：胶囊宽度 + 胶囊右侧到屏幕边缘的距离，保证标题居中且不与胶囊重叠
+    capsuleSpace: 94
   },
   lifetimes: {
     attached() {
+      const g = app.globalData;
+      const capsule = g.capsuleInfo;
+      let capsuleSpace = 94;
+      if (capsule && Number.isFinite(Number(capsule.width)) && Number.isFinite(Number(capsule.right)) && g.windowWidth) {
+        capsuleSpace = Math.max(0, capsule.width + (g.windowWidth - capsule.right));
+      }
       this.setData({
-        statusBarHeight: app.globalData.statusBarHeight,
-        navBarHeight: app.globalData.navBarHeight,
-        navContentHeight: app.globalData.navContentHeight,
-        capsuleRight: app.globalData.capsuleInfo ? app.globalData.capsuleInfo.right : 0,
-        capsuleWidth: app.globalData.capsuleInfo ? app.globalData.capsuleInfo.width : 0
+        statusBarHeight: g.statusBarHeight,
+        navBarHeight: g.navBarHeight,
+        navContentHeight: g.navContentHeight,
+        capsuleSpace
       });
     }
   },

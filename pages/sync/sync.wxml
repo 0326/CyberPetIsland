@@ -1,6 +1,7 @@
-<navbar title="" icon-color="#1A2244"></navbar>
-
 <view class="container" style="padding-top:{{navBarHeight + 24}}px;">
+  <navbar title="" transparent="{{true}}" icon-color="#1A2244"></navbar>
+  <!-- 顶部通栏渐变（沉浸式背景） -->
+  <view class="top-glow"></view>
   <view class="hero">
     <view class="hero-title">把现实中的它，同步到岛上</view>
     <view class="hero-sub">记录它的每一个精彩瞬间，让岛上的它一起成长</view>

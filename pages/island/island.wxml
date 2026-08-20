@@ -1,6 +1,5 @@
-<navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
-
 <view class="island">
+  <navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
   <view class="sky">
     <view class="cloud c1"></view>
     <view class="cloud c2"></view>
@@ -72,8 +71,5 @@
 
   <view wx:if="{{!pet}}" class="no-pet-tip">还没有宠物上岛，去首页创建数字分身吧</view>
 
-  <view class="safe-bottom" style="height:180rpx;"></view>
-</view>
-<view class="tabbar-placeholder">
-  <view class="empty-tab"></view>
+  <view class="tab-safe"></view>
 </view>

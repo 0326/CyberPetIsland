@@ -1,6 +1,11 @@
 .row { display: flex; align-items: center; }
 .between { justify-content: space-between; }
 .center { align-items: center; }
+
+/* 底部安全区：避开全面屏 Home Indicator */
+.container {
+  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
+}
 .title {
   font-size: 50rpx;
   font-weight: 800;

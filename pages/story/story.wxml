@@ -1,6 +1,5 @@
-<navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
-
 <view class="story">
+  <navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
   <view class="sky">
     <view class="star s1"></view>
     <view class="star s2"></view>
@@ -77,8 +76,5 @@
     </view>
   </view>
 
-  <view class="safe-bottom" style="height:180rpx;"></view>
-</view>
-<view class="tabbar-placeholder">
-  <view class="empty-tab"></view>
+  <view class="tab-safe"></view>
 </view>

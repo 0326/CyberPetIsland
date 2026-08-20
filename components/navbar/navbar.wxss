@@ -1,7 +1,14 @@
 .navbar-wrap {
-  position: relative;
+  /* 关键：脱离文档流固定到屏幕顶部，让页面背景延伸到状态栏下 */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 999;
   width: 100%;
   box-sizing: border-box;
+  /* 避免任何意外的默认实色背景覆盖透出来的页面渐变 */
+  background-color: transparent;
 }
 .navbar-inner {
   display: flex;
@@ -10,14 +17,26 @@
   padding: 0 24rpx;
   position: relative;
 }
-.navbar-side { width: 80rpx; display: flex; align-items: center; }
+.navbar-side { min-width: 80rpx; display: flex; align-items: center; }
 .back-btn {
   width: 56rpx; height: 56rpx;
   border-radius: 28rpx;
-  background: rgba(255,255,255,0.4);
   display: flex; align-items: center; justify-content: center;
-  font-size: 48rpx;
-  font-weight: 300;
+}
+/* 深色/沉浸背景下的返回按钮 */
+.back-btn.on-dark {
+  background: rgba(255, 255, 255, 0.22);
+  border: 1rpx solid rgba(255, 255, 255, 0.28);
+}
+/* 浅色背景下的返回按钮 */
+.back-btn.on-light {
+  background: rgba(44, 123, 255, 0.08);
+}
+.back-icon {
+  font-size: 44rpx;
+  font-weight: 600;
+  line-height: 1;
+  margin-top: -2rpx;
 }
 .navbar-title {
   position: absolute;
@@ -26,7 +45,7 @@
   font-size: 34rpx;
   font-weight: 700;
   white-space: nowrap;
-  max-width: 480rpx;
+  max-width: 420rpx;
   overflow: hidden;
   text-overflow: ellipsis;
 }

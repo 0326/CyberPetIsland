@@ -7,6 +7,9 @@ App({
     navBarHeight: 0,
     navContentHeight: 0,
     capsuleInfo: null,
+    windowWidth: 375,
+    // 底部安全区高度（px），全面屏 Home Indicator 区域
+    safeAreaBottom: 0,
     // 当前用户的宠物（来自云数据库 pets 集合）
     pet: null
   },
@@ -28,6 +31,11 @@ App({
       const statusBarHeight = sysInfo.statusBarHeight || 20
       const capsule = wx.getMenuButtonBoundingClientRect && wx.getMenuButtonBoundingClientRect()
       this.globalData.capsuleInfo = capsule
+      this.globalData.windowWidth = sysInfo.windowWidth || 375
+      const safeArea = sysInfo.safeArea
+      if (safeArea && Number.isFinite(safeArea.bottom) && Number.isFinite(sysInfo.screenHeight)) {
+        this.globalData.safeAreaBottom = Math.max(0, sysInfo.screenHeight - safeArea.bottom)
+      }
       Object.assign(this.globalData, domain.navigationMetrics(statusBarHeight, capsule))
     } catch (e) {
       Object.assign(this.globalData, domain.navigationMetrics(20, null))

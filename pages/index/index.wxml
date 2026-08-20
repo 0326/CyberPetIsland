@@ -1,3 +1,6 @@
+<!-- 顶部渐变背景（所有状态共用，保证状态栏区域为深色） -->
+<view class="home-bg"></view>
+
 <navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
 
 <view wx:if="{{loading}}" class="loading-state" style="padding-top:{{navBarHeight + 80}}px;">
@@ -15,9 +18,6 @@
 </view>
 
 <view wx:if="{{hasPet}}" class="home">
-  <!-- 头图渐变 -->
-  <view class="home-bg"></view>
-
   <!-- 头部信息 -->
   <view class="home-hd" style="padding-top:{{navBarHeight + 24}}px;">
     <view class="hd-left">
@@ -150,10 +150,5 @@
     </view>
   </view>
 
-  <view class="safe-bottom" style="height:160rpx;"></view>
-</view>
-
-<!-- 底部 Tab 占位 -->
-<view class="tabbar-placeholder">
-  <view class="empty-tab"></view>
+  <view class="tab-safe"></view>
 </view>

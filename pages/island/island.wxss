@@ -217,11 +217,3 @@
   box-shadow: 0 8rpx 18rpx rgba(44,123,255,0.35);
 }
 .go-btn::after { border: none; }
-
-.tabbar-placeholder {
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
-  height: 140rpx;
-  pointer-events: none;
-}
-.empty-tab { height: 110rpx; }

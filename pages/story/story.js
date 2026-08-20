@@ -11,6 +11,10 @@ Page({
     loading: true
   },
 
+  onLoad() {
+    this.setData({ navBarHeight: getApp().globalData.navBarHeight })
+  },
+
   onShow() {
     this.refresh()
   },
@@ -24,7 +28,6 @@ Page({
         story = pet ? await service.getTodayStory(pet.petId) : null
       } catch (e) { /* stories 拉取失败 */ }
       this.setData({
-        navBarHeight: getApp().globalData.navBarHeight,
         pet,
         story,
         todayItems: story && story.items ? story.items : [],

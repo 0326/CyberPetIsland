@@ -1,6 +1,7 @@
-<navbar title="" icon-color="#1A2244"></navbar>
-
 <view class="container" style="padding-top:{{navBarHeight + 24}}px;">
+  <navbar title="" transparent="{{true}}" icon-color="#1A2244"></navbar>
+  <!-- 顶部通栏渐变（沉浸式背景） -->
+  <view class="top-glow"></view>
   <view class="row between center">
     <view class="title">它想去更远的地方</view>
     <view class="spark">✦</view>

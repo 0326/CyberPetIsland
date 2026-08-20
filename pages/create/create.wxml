@@ -1,6 +1,7 @@
-<navbar title="创建身份" icon-color="#1A2244"></navbar>
-
 <view class="container" style="padding-top:{{navBarHeight + 24}}px;">
+  <navbar title="创建身份" transparent="{{true}}" icon-color="#1A2244"></navbar>
+  <!-- 顶部通栏渐变（沉浸式背景） -->
+  <view class="top-glow"></view>
   <view class="hero">
     <view class="hero-title">创建它的数字身份</view>
     <view class="hero-sparkle">✨</view>

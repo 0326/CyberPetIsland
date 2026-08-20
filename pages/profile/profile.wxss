@@ -182,11 +182,3 @@
   border-radius: 32rpx;
 }
 .friends-btn::after { border: none; }
-
-.tabbar-placeholder {
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
-  height: 140rpx;
-  pointer-events: none;
-}
-.empty-tab { height: 110rpx; }

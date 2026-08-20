@@ -237,11 +237,3 @@
 .dynamic-meta { display: flex; flex-direction: column; justify-content: center; }
 .dynamic-title { font-size: 26rpx; color: #1A2244; font-weight: 500; }
 .dynamic-sub { font-size: 22rpx; color: #6A7799; margin-top: 4rpx; }
-
-.tabbar-placeholder {
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
-  height: 140rpx;
-  pointer-events: none;
-}
-.empty-tab { height: 110rpx; }

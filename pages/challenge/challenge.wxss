@@ -5,6 +5,11 @@
 .spark { color: #6C5CFF; font-size: 32rpx; }
 .sub { font-size: 24rpx; color: #6A7799; margin-top: 4rpx; }
 
+/* 底部安全区：避开全面屏 Home Indicator */
+.container {
+  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
+}
+
 .scene-art {
   position: relative;
   margin: 24rpx 32rpx 0;

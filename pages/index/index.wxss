@@ -30,7 +30,7 @@
 
 .home {
   position: relative;
-  min-height: 100vh;
+  height: 100vh;
   padding: 0 28rpx;
 }
 .home-bg {
@@ -159,10 +159,12 @@
 .status-value { font-size: 32rpx; color: #1A2244; font-weight: 700; }
 
 .skills-grid {
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: flex;
   gap: 16rpx;
 }
 .skill-card {
+  min-width: 0;
+  flex: 1;
   background: #F6F9FF;
   border-radius: 24rpx;
   padding: 24rpx 0;

@@ -11,17 +11,11 @@ Page({
       { id: 'slot-1', path: '' },
       { id: 'slot-2', path: '' }
     ],
-    // 仅用于还原设计稿首屏的本地示例图，不会参与上传或生成请求。
-    photoExamples: [
-      '/assets/illustrations/pet-sample-1.jpg',
-      '/assets/illustrations/pet-sample-2.jpg',
-      '/assets/illustrations/pet-sample-3.jpg'
-    ],
-    name: '豆包',
+    name: '',
     speciesList: constants.speciesList,
-    speciesIndex: 0,
-    breedList: constants.breedCatalog['猫'],
-    breedIndex: 7,
+    speciesIndex: -1,
+    breedList: [],
+    breedIndex: -1,
     birthday: '',
     today: '',
     ageText: '',
@@ -35,6 +29,7 @@ Page({
     avatarPending: false,
     analyzing: false,
     analyzingProgress: 0,
+    progressStyle: 'width:0%;',
     stepText: ''
   },
 
@@ -42,13 +37,9 @@ Page({
     this._alive = true
     const now = new Date()
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-    const demoBirthdayDate = new Date(now.getFullYear(), now.getMonth() - 15, now.getDate())
-    const demoBirthday = `${demoBirthdayDate.getFullYear()}-${String(demoBirthdayDate.getMonth() + 1).padStart(2, '0')}-${String(demoBirthdayDate.getDate()).padStart(2, '0')}`
     this.setData({
       navBarHeight: getApp().globalData.navBarHeight,
-      today,
-      birthday: demoBirthday,
-      ageText: constants.ageFromBirthday(demoBirthday)
+      today
     })
   },
 
@@ -63,7 +54,8 @@ Page({
       const progress = this.data.analyzingProgress
       // 到达 95% 后停住等待真实结果，不再做无意义的高频刷新
       if (progress >= 95) return
-      this.setData({ analyzingProgress: Math.min(95, progress + 6) })
+      const next = Math.min(95, progress + 6)
+      this.setData({ analyzingProgress: next, progressStyle: `width:${next}%;` })
     }, 120)
   },
 
@@ -103,8 +95,11 @@ Page({
       sourceType: ['album', 'camera'],
       success: res => {
         const file = res.tempFiles[0]
-        // 定点更新对应槽位的 path，避免整列表重渲染
-        this.setData({ [`photos[${idx}].path`]: file.tempFilePath })
+        // Skyline 对嵌套动态路径更新不稳定；替换整个小数组可避免上传后事件树卡死。
+        const photos = this.data.photos.map((photo, index) => index === idx
+          ? Object.assign({}, photo, { path: file.tempFilePath })
+          : photo)
+        this.setData({ photos })
       }
     })
   },
@@ -153,7 +148,7 @@ Page({
       return
     }
     this._generating = true
-    this.setData({ analyzing: true, analyzingProgress: 0, stepText: '上传宠物照片到云端' })
+    this.setData({ analyzing: true, analyzingProgress: 0, progressStyle: 'width:0%;', stepText: '上传宠物照片到云端' })
     this.startAnalyzingTimer()
 
     this.savePet()
@@ -161,20 +156,25 @@ Page({
         this.stopAnalyzingTimer()
         this._generating = false
         if (!this._alive) return
+        const preview = Object.assign({}, pet, {
+          ageText: constants.ageFromBirthday(pet && pet.birthday),
+          avatarPending: !pet.digitalAvatarFileID,
+          traitSummary: (pet.topTraits || []).map(item => item.label).filter(Boolean).join(' · ') || '专属数字生命'
+        })
         this.setData({
           analyzingProgress: 100,
-          stepText: pet && pet.avatarPending ? '档案已创建，数字形象可稍后重试' : '数字分身已就绪'
+          progressStyle: 'width:100%;',
+          stepText: '宠物档案已创建',
+          preview,
+          analyzing: false
         })
+        // 生图是增强任务：档案成功后后台触发，不阻塞进入首页。
+        this.startAvatarGeneration(pet)
+        wx.showToast({ title: '创建成功', icon: 'success', duration: 800 })
         setTimeout(() => {
           if (!this._alive) return
-          this.setData({
-            preview: Object.assign({}, pet, {
-              ageText: constants.ageFromBirthday(pet && pet.birthday),
-              avatarPending: !!(pet && pet.avatarPending)
-            }),
-            analyzing: false
-          })
-        }, 300)
+          this.goIsland()
+        }, 350)
       })
       .catch(err => {
         this.stopAnalyzingTimer()
@@ -209,15 +209,15 @@ Page({
     if (!pet || !pet.petId) {
       throw new Error('宠物档案已写入，但暂时无法读取，请到“我的”页查看')
     }
-    if (this._alive) this.setData({ stepText: 'AI 正在生成专属数字形象', analyzingProgress: 86 })
-    try {
-      const generated = await service.generateAvatar(pet.petId)
-      return generated || Object.assign({}, pet, { avatarPending: true })
-    } catch (value) {
-      // 档案已经安全创建；生图资源未开通时保留真实头像，仅自己可见。
-      wx.showToast({ title: '数字形象稍后可重试生成', icon: 'none' })
-      return Object.assign({}, pet, { avatarPending: true, avatarError: value.message || '' })
-    }
+    return Object.assign({}, pet, { avatarPending: !pet.digitalAvatarFileID })
+  },
+
+  startAvatarGeneration(pet) {
+    if (!pet || !pet.petId) return
+    service.generateAvatar(pet.petId).catch(value => {
+      // 兜底形象已经可用；失败仅记录日志，用户可在“我的”页重试。
+      console.warn('background avatar generation failed', value && (value.code || value.message))
+    })
   },
 
   goIsland() {

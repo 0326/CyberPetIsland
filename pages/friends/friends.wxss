@@ -119,6 +119,7 @@
   text-align: center;
 }
 .empty-emoji { font-size: 96rpx; }
+.empty-art { width: 180rpx; height: 180rpx; }
 .empty-title { margin-top: 20rpx; font-size: 34rpx; font-weight: 700; color: #1A2244; }
 .empty-sub { margin-top: 12rpx; font-size: 24rpx; color: #6A7799; line-height: 1.6; }
 .ea-btn {
@@ -134,6 +135,15 @@
   color: #fff;
 }
 .ea-btn.primary::after { border: none; }
+.load-warning {
+  margin-top: 24rpx;
+  padding: 14rpx 20rpx;
+  border-radius: 18rpx;
+  color: #52628c;
+  background: rgba(255,255,255,0.76);
+  font-size: 22rpx;
+  text-align: center;
+}
 .x { color: #6A7799; font-size: 32rpx; font-weight: 700; }
 
 .share-list { display: flex; flex-direction: column; gap: 12rpx; }

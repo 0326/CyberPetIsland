@@ -39,11 +39,27 @@ Component({
       }
     },
     switchTab(e) {
-      const idx = e.currentTarget.dataset.idx
-      const item = this.data.list[idx]
-      if (idx === this.data.selected) return
-      wx.switchTab({ url: item.pagePath })
-      this.setData({ selected: idx })
+      const dataset = e.currentTarget.dataset || {}
+      let index = Number(dataset.index)
+      if (!Number.isInteger(index)) {
+        const point = e.detail && Number.isFinite(e.detail.x)
+          ? e.detail.x
+          : e.touches && e.touches[0] && e.touches[0].clientX
+        const win = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
+        const width = win.windowWidth || 375
+        const left = 16 * (width / 750)
+        const slotWidth = (width - (left * 2)) / this.data.list.length
+        if (Number.isFinite(point) && slotWidth > 0) index = Math.floor((point - left) / slotWidth)
+      }
+      const item = this.data.list[index]
+      const path = dataset.path || (item && item.pagePath)
+      if (!path || !Number.isInteger(index)) return
+      if (index === this.data.selected) return
+      wx.switchTab({
+        url: path,
+        success: () => this.setData({ selected: index }),
+        fail: value => console.error('switchTab failed', { path, message: value && value.errMsg })
+      })
     }
   }
 })

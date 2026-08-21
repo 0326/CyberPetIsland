@@ -86,6 +86,15 @@
 .np-emoji { font-size: 96rpx; }
 .np-art { width: 190rpx; height: 190rpx; }
 .np-title { margin-top: 20rpx; font-size: 32rpx; font-weight: 700; color: #1A2244; }
+.challenge-warning {
+  margin: 24rpx 32rpx 0;
+  padding: 14rpx 20rpx;
+  border-radius: 18rpx;
+  color: #52628c;
+  background: rgba(255,255,255,0.82);
+  font-size: 22rpx;
+  text-align: center;
+}
 
 .all-done {
   margin: 24rpx 32rpx 0;

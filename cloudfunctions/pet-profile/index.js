@@ -7,7 +7,6 @@ const { createApplication } = require('./application')
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV, timeout: 150000 })
 
 const db = cloud.database()
-const COLLECTIONS = ['pets', 'syncs', 'stories', 'friends', 'agent_events', 'analyses', 'ai_usage']
 
 function error(code, message) {
   const value = new Error(message || code)
@@ -18,11 +17,6 @@ function error(code, message) {
 function isNotFound(value) {
   const source = `${value && value.code || ''} ${value && value.message || ''} ${value && value.errMsg || ''}`
   return /not[ _-]?found|does not exist|DOCUMENT_NOT_FOUND|-502005/i.test(source)
-}
-
-function isAlreadyExists(value) {
-  const source = `${value && value.code || ''} ${value && value.message || ''} ${value && value.errMsg || ''}`
-  return /already exists|DATABASE_COLLECTION_EXIST|集合已存在|-502002/i.test(source)
 }
 
 function cleanClientDocument(document) {
@@ -50,17 +44,6 @@ async function getDocument(collection, id) {
     if (isNotFound(value)) return null
     throw value
   }
-}
-
-async function setupCollections() {
-  for (const name of COLLECTIONS) {
-    try {
-      await db.createCollection(name)
-    } catch (value) {
-      if (!isAlreadyExists(value)) throw value
-    }
-  }
-  return COLLECTIONS
 }
 
 async function getPetByPetId(openid, petId) {
@@ -112,7 +95,6 @@ async function deleteMedia(openid, event) {
 }
 
 async function route(action, openid, event) {
-  if (action === 'setup') return { ok: true, ready: true, collections: await setupCollections() }
   if (!openid) throw error('UNAUTHENTICATED')
   if (action === 'prepareUpload') return prepareUpload(openid, event)
   if (action === 'deleteMedia') return deleteMedia(openid, event)
@@ -140,4 +122,4 @@ exports.main = async event => {
   }
 }
 
-exports._test = { route, setupCollections, getPetByPetId, getLatestPet, getDocument }
+exports._test = { route, getPetByPetId, getLatestPet, getDocument }

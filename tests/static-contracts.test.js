@@ -12,18 +12,116 @@ test('client service has no direct document database access', () => {
   assert.doesNotMatch(source, /\.collection\s*\(/)
 })
 
+test('database collections are provisioned during deployment, never from runtime requests', () => {
+  for (const file of [
+    'app.js',
+    'services/cloud.js',
+    'cloudfunctions/pet-profile/index.js',
+    'cloudfunctions/island-agent/index.js'
+  ]) {
+    const source = read(file)
+    assert.doesNotMatch(source, /createCollection\s*\(/, `${file} still creates collections at runtime`)
+    assert.doesNotMatch(source, /action\s*[:=]{1,3}\s*['"]setup['"]|callCloud\s*\(\s*['"]setup['"]/, `${file} still exposes or calls setup`)
+  }
+})
+
+test('cold start uses the pet home as the session-aware entry page', () => {
+  const app = JSON.parse(read('app.json'))
+  const home = read('pages/index/index.js')
+  assert.equal(app.pages[0], 'pages/index/index')
+  assert.match(home, /if\s*\(\s*!pet\s*\)[\s\S]*wx\.reLaunch\s*\(\s*\{\s*url:\s*['"]\/pages\/intro\/intro['"]/)
+})
+
+test('DevTools compile conditions never force the onboarding page on every rebuild', () => {
+  const privateConfig = JSON.parse(read('project.private.config.json'))
+  const modes = privateConfig.condition && privateConfig.condition.miniprogram && privateConfig.condition.miniprogram.list || []
+  assert.equal(modes.some(item => item.pathName === 'pages/intro/intro'), false)
+})
+
+test('pet session is cached after creation and hydrated on the next app launch', () => {
+  const app = read('app.js')
+  const service = read('services/cloud.js')
+  assert.match(app, /petSession\.read\s*\(/)
+  assert.match(service, /petSession\.write\s*\(/)
+  assert.match(service, /function\s+getCachedPet\s*\(/)
+  assert.match(service, /getCachedPet/)
+})
+
+test('tab pages distinguish loading from a real no-pet state', () => {
+  for (const page of ['index', 'island', 'story', 'profile']) {
+    const js = read(`pages/${page}/${page}.js`)
+    const wxml = read(`pages/${page}/${page}.wxml`)
+    assert.match(js, /loading:/, `${page} has no loading state`)
+    assert.match(wxml, /loading/, `${page} does not render a loading state`)
+  }
+  assert.match(read('pages/index/index.js'), /this\.setData\(\{\s*hasPet:\s*true,\s*pet/)
+  assert.match(read('pages/index/index.js'), /getRecentSyncs[\s\S]*catch/)
+})
+
+test('every pet-dependent page restores the session before rendering an empty state', () => {
+  const pageFiles = [
+    'pages/index/index.js',
+    'pages/island/island.js',
+    'pages/story/story.js',
+    'pages/profile/profile.js',
+    'pages/scene/scene.js',
+    'pages/friends/friends.js',
+    'pages/challenge/challenge.js'
+  ]
+
+  for (const file of pageFiles) {
+    const source = read(file)
+    assert.match(source, /getCachedPet\(\)/, `${file} must hydrate the last confirmed pet`)
+    assert.match(source, /loading/, `${file} must distinguish loading from no pet`)
+  }
+
+  const intro = read('pages/intro/intro.js')
+  assert.match(intro, /getCachedPet\(\)/)
+  assert.match(intro, /switchTab\(\{ url: '\/pages\/index\/index' \}\)/)
+})
+
+test('Skyline pages use flex layouts and precomputed dynamic styles', () => {
+  for (const page of ['index', 'sync']) {
+    assert.doesNotMatch(read(`pages/${page}/${page}.wxss`), /display:\s*grid|grid-template/)
+  }
+  for (const page of ['create', 'island', 'profile', 'sync']) {
+    const wxml = read(`pages/${page}/${page}.wxml`)
+    assert.doesNotMatch(wxml, /style=["'][^"']*\{\{[^}]+\}\}%/)
+  }
+})
+
+test('creation starts from user input and updates photo slots without nested dynamic setData', () => {
+  const js = read('pages/create/create.js')
+  assert.match(js, /name:\s*['"]['"]/)
+  assert.match(js, /speciesIndex:\s*-1/)
+  assert.match(js, /breedIndex:\s*-1/)
+  assert.doesNotMatch(js, /\[`photos\[\$\{idx\}\]\.path`\]/)
+  assert.match(js, /this\.setData\(\{\s*photos\s*\}\)/)
+})
+
 test('cloud media is resolved to temporary display URLs without losing file IDs', () => {
   const source = read('services/cloud.js')
   assert.match(source, /wx\.cloud\.getTempFileURL/)
   assert.match(source, /avatarFileID/)
   assert.match(source, /digitalAvatarFileID/)
   assert.match(source, /thumbFileID/)
+  assert.match(source, /photos\[0\]/, 'older pet records should use their first photo as the real-pet avatar')
 })
 
 test('sync uploads are retained immediately and reused for safe retries', () => {
   const source = read('pages/sync/sync.js')
   assert.match(source, /this\._uploaded\s*=\s*\{\s*mediaFileID,\s*thumbFileID:\s*['"]['"]\s*\}/)
   assert.match(source, /this\._uploaded\s*&&\s*this\._uploaded\.mediaFileID/)
+})
+
+test('missing optional AI and agent collections degrade without blocking the core pet flow', () => {
+  const syncPage = read('pages/sync/sync.js')
+  const islandAgent = read('cloudfunctions/island-agent/index.js')
+  const storyService = read('cloudfunctions/story-service/index.js')
+  assert.match(syncPage, /this\._uploaded[\s\S]*manualMode:\s*true/)
+  assert.match(islandAgent, /appendAgentEvent[\s\S]*\.catch\s*\(/)
+  assert.match(storyService, /optionalCollection\(['"]syncs['"]/)
+  assert.match(storyService, /optionalCollection/)
 })
 
 test('cloud AI function uses a supported SDK and the server AI entry point', () => {
@@ -72,6 +170,18 @@ test('create flow preserves a saved pet when avatar generation is unavailable', 
   assert.match(source, /pet\s*&&\s*pet\.birthday/)
 })
 
+test('pet creation continues with a fallback avatar while AI runs in background', () => {
+  const page = read('pages/create/create.js')
+  const service = read('services/cloud.js')
+  const profile = read('pages/profile/profile.wxml')
+  assert.match(page, /service\.generateAvatar\(pet\.petId\)\.catch\s*\(/)
+  assert.match(page, /this\.goIsland\(\)/)
+  assert.doesNotMatch(page, /return\s+await\s+service\.generateAvatar\(pet\.petId\)/)
+  assert.match(service, /DEFAULT_DIGITAL_AVATAR\s*=\s*['"]\/assets\/illustrations\/cyber-cat\.png['"]/)
+  assert.match(service, /copy\.digitalAvatar\s*=.*DEFAULT_DIGITAL_AVATAR/)
+  assert.match(profile, /!pet\.digitalAvatarFileID/)
+})
+
 test('avatar cloud function has a long SDK request timeout', () => {
   const source = read('cloudfunctions/avatar-generation/index.js')
   assert.match(source, /cloud\.init\(\{\s*env:\s*cloud\.DYNAMIC_CURRENT_ENV,\s*timeout:\s*150000\s*\}\)/)
@@ -117,6 +227,33 @@ test('custom tab bar uses real local icon assets instead of emoji', () => {
   assert.ok(assetMatches.length >= 8)
   for (const asset of assetMatches) {
     assert.ok(fs.existsSync(path.join(root, asset.replace(/^\//, ''))), `missing tab asset ${asset}`)
+  }
+})
+
+test('Skyline tab pages scroll explicitly and the custom tab bar owns the touch layer', () => {
+  const tabBarWxml = read('custom-tab-bar/index.wxml')
+  const tabBarJs = read('custom-tab-bar/index.js')
+  assert.match(tabBarWxml, /<cover-view[^>]*class="tab-bar"[^>]*bindtap="switchTab"/)
+  assert.match(tabBarWxml, /<cover-image[^>]*class="tab-icon"/)
+  assert.match(tabBarWxml, /data-path="\{\{item\.pagePath\}\}"/)
+  assert.match(tabBarJs, /const item\s*=\s*this\.data\.list\[index\]/)
+  assert.match(tabBarJs, /const path\s*=\s*dataset\.path\s*\|\|\s*\(item\s*&&\s*item\.pagePath\)/)
+  assert.match(tabBarJs, /clientX|detail\.x/)
+  assert.match(tabBarJs, /wx\.switchTab\(\{[\s\S]*url:\s*path/)
+
+  for (const file of [
+    'pages/index/index.wxml',
+    'pages/story/story.wxml',
+    'pages/profile/profile.wxml'
+  ]) {
+    const source = read(file)
+    assert.match(source, /<scroll-view[^>]*type="list"[^>]*scroll-y/, `${file} must declare a Skyline list scroll container`)
+    assert.match(source, /show-scrollbar="\{\{false\}\}"/)
+  }
+
+  for (const file of ['pages/index/index.json', 'pages/story/story.json', 'pages/profile/profile.json']) {
+    const config = JSON.parse(read(file))
+    assert.equal(config.disableScroll, true, `${file} must disable page-level scrolling`)
   }
 })
 

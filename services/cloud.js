@@ -1,11 +1,25 @@
 'use strict'
 
+const petSession = require('../utils/pet-session.js')
+
 const CLOUD_FUNCTIONS = {
   profile: 'pet-profile',
   avatar: 'avatar-generation',
   behavior: 'behavior-analysis',
   island: 'island-agent',
   story: 'story-service'
+}
+const DEFAULT_DIGITAL_AVATAR = '/assets/illustrations/cyber-cat.png'
+
+function rememberPet(pet) {
+  const app = typeof getApp === 'function' ? getApp() : null
+  if (app && app.globalData) app.globalData.pet = pet || null
+  return petSession.write(pet)
+}
+
+function getCachedPet() {
+  const app = typeof getApp === 'function' ? getApp() : null
+  return app && app.globalData && app.globalData.pet || petSession.read()
 }
 
 const ERROR_MESSAGES = {
@@ -97,17 +111,6 @@ function callCloud(action, data, functionName) {
   })
 }
 
-let readyPromise = null
-function ensureReady() {
-  if (!readyPromise) {
-    readyPromise = callCloud('setup', null, CLOUD_FUNCTIONS.profile).catch(value => {
-      readyPromise = null
-      throw value
-    })
-  }
-  return readyPromise
-}
-
 function extensionOf(filePath) {
   const match = typeof filePath === 'string' && filePath.match(/\.(jpg|jpeg|png|webp|mp4|mov)(?:\?.*)?$/i)
   return match ? `.${match[1].toLowerCase()}` : '.jpg'
@@ -148,10 +151,11 @@ async function decoratePet(pet) {
   const copy = Object.assign({}, pet)
   const photos = (pet.photos || []).filter(Boolean)
   const urls = await resolveFileURLs([pet.avatar, pet.digitalAvatar].concat(photos))
+  const firstPhoto = photos[0] || ''
   copy.avatarFileID = pet.avatar || ''
   copy.digitalAvatarFileID = pet.digitalAvatar || ''
-  copy.avatar = urls[pet.avatar] || pet.avatar || ''
-  copy.digitalAvatar = urls[pet.digitalAvatar] || pet.digitalAvatar || ''
+  copy.avatar = urls[pet.avatar] || pet.avatar || urls[firstPhoto] || firstPhoto || ''
+  copy.digitalAvatar = urls[pet.digitalAvatar] || pet.digitalAvatar || DEFAULT_DIGITAL_AVATAR
   copy.photoFileIDs = photos
   copy.photos = photos.map(fileID => urls[fileID] || fileID)
   return copy
@@ -166,10 +170,9 @@ async function decorateSyncs(syncs) {
 }
 
 async function getMyPet() {
-  await ensureReady()
   const result = await callCloud('getMyPet', null, CLOUD_FUNCTIONS.profile)
   const pet = await decoratePet(result.pet)
-  getApp().globalData.pet = pet
+  rememberPet(pet)
   return pet
 }
 
@@ -187,7 +190,7 @@ async function createPet(info) {
     delete payload.digitalLifeDays
     const result = await callCloud('createPet', payload, CLOUD_FUNCTIONS.profile)
     const pet = await decoratePet(result.pet)
-    getApp().globalData.pet = pet
+    rememberPet(pet)
     return pet
   } catch (value) {
     // 云函数可能已经写入 pets，但响应在网络超时后才丢失；先用上传文件反查，避免删除仍被档案引用的照片。
@@ -207,36 +210,34 @@ async function createPet(info) {
 async function updatePetVisibility(petId, publicProfile) {
   const result = await callCloud('updatePetVisibility', { petId, publicProfile: publicProfile === true }, CLOUD_FUNCTIONS.profile)
   const pet = await decoratePet(result.pet)
-  if (pet) getApp().globalData.pet = pet
+  if (pet) rememberPet(pet)
   return pet
 }
 
 function analyzeBehavior(payload) {
-  return ensureReady().then(() => callCloud('analyze', payload, CLOUD_FUNCTIONS.behavior))
+  return callCloud('analyze', payload, CLOUD_FUNCTIONS.behavior)
 }
 
 async function generateAvatar(petId) {
-  await ensureReady()
   const result = await callCloud('generateAvatar', { petId }, CLOUD_FUNCTIONS.avatar)
   const pet = await decoratePet(result.pet)
-  if (pet) getApp().globalData.pet = pet
+  if (pet) rememberPet(pet)
   return pet
 }
 
 async function commitSync(payload) {
-  await ensureReady()
   const result = await callCloud('commitSync', payload, CLOUD_FUNCTIONS.island)
   const pet = await decoratePet(result.pet)
-  if (pet) getApp().globalData.pet = pet
+  if (pet) rememberPet(pet)
   return Object.assign({}, result, { pet })
 }
 
 function getRecentSyncs(limit) {
-  return ensureReady().then(() => callCloud('getRecentSyncs', { limit: limit || 3 }, CLOUD_FUNCTIONS.island)).then(result => decorateSyncs(result.syncs || []))
+  return callCloud('getRecentSyncs', { limit: limit || 3 }, CLOUD_FUNCTIONS.island).then(result => decorateSyncs(result.syncs || []))
 }
 
 function getTodayStory(petId) {
-  return ensureReady().then(() => callCloud('getTodayStory', { petId }, CLOUD_FUNCTIONS.story)).then(result => result.story || null)
+  return callCloud('getTodayStory', { petId }, CLOUD_FUNCTIONS.story).then(result => result.story || null)
 }
 
 function getMyStories(limit) {
@@ -247,7 +248,6 @@ function getMyStories(limit) {
 }
 
 async function getMyFriends() {
-  await ensureReady()
   const result = await callCloud('getFriends', null, CLOUD_FUNCTIONS.island)
   const friends = result.friends || []
   const urls = await resolveFileURLs(friends.map(item => item.friendAvatar))
@@ -258,9 +258,9 @@ async function getMyFriends() {
 }
 
 async function getIslandOverview() {
-  await ensureReady()
   const result = await callCloud('getIslandOverview', null, CLOUD_FUNCTIONS.island)
   const pet = await decoratePet(result.pet)
+  if (pet) rememberPet(pet)
   const others = result.otherPets || []
   const friends = result.friends || []
   const urls = await resolveFileURLs(others.map(item => item.avatar).concat(friends.map(item => item.friendAvatar)))
@@ -278,19 +278,19 @@ async function getIslandOverview() {
 }
 
 function enterScene(petId, areaKey) {
-  return ensureReady().then(() => callCloud('enterScene', { petId, areaKey }, CLOUD_FUNCTIONS.island))
+  return callCloud('enterScene', { petId, areaKey }, CLOUD_FUNCTIONS.island)
 }
 
 function runAgentTick() {
-  return ensureReady().then(() => callCloud('runAgentTick', null, CLOUD_FUNCTIONS.island))
+  return callCloud('runAgentTick', null, CLOUD_FUNCTIONS.island)
 }
 
 module.exports = {
   callCloud,
-  ensureReady,
   uploadMedia,
   deleteMedia,
   resolveFileURLs,
+  getCachedPet,
   getMyPet,
   createPet,
   updatePetVisibility,

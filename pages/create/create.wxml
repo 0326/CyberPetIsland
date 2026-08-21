@@ -15,9 +15,9 @@
         <view class="add-tip">添加照片</view>
       </view>
       <block wx:for="{{photos}}" wx:key="id">
-        <view class="photo-slot {{item.path?'filled':'sample-filled'}}" data-idx="{{index}}" bindtap="addPhoto">
-          <block wx:if="{{item.path || photoExamples[index]}}">
-            <image class="photo-img" src="{{item.path || photoExamples[index]}}" mode="aspectFill"></image>
+        <view class="photo-slot {{item.path?'filled':'empty-photo'}}" data-idx="{{index}}" bindtap="addPhoto">
+          <block wx:if="{{item.path}}">
+            <image class="photo-img" src="{{item.path}}" mode="aspectFill"></image>
           </block>
           <block wx:else>
             <view class="photo-empty-mark">+</view>
@@ -95,14 +95,14 @@
       <view class="pmeta">
         <view class="pid">Pet ID #{{preview.petId}}</view>
         <view class="pname">{{preview.name}} <text class="edit">✎</text></view>
-        <view class="pdesc">{{preview.topTraits[0].label}} · {{preview.topTraits[1].label}} · {{preview.topTraits[2].label}}</view>
+        <view class="pdesc">{{preview.traitSummary}}</view>
         <view class="pskills">
           <text wx:if="{{preview.ageText}}" class="skill">{{preview.ageText}}</text>
           <text class="skill">{{preview.gender}}</text>
         </view>
       </view>
     </view>
-    <view class="preview-foot"><text class="dot-live"></text>{{preview.avatarPending ? '档案已创建，数字形象可稍后重试' : 'AI 分析完成，数字分身准备就绪'}}</view>
+    <view class="preview-foot"><text class="dot-live"></text>{{preview.avatarPending ? '已使用兜底形象，AI 正在后台生成' : 'AI 分析完成，数字分身准备就绪'}}</view>
   </view>
 
   <view wx:else class="preview preview-placeholder card">
@@ -123,7 +123,7 @@
   </view>
 
   <view wx:if="{{analyzing}}" class="analyzing card">
-    <view class="bar"><view class="bar-fill" style="width:{{analyzingProgress}}%"></view></view>
+    <view class="bar"><view class="bar-fill" style="{{progressStyle}}"></view></view>
     <view class="atxt">{{stepText}}... {{analyzingProgress}}%</view>
   </view>
 
@@ -156,6 +156,6 @@
 
 <view class="bottom-bar">
   <button wx:if="{{!preview}}" class="btn-primary" bindtap="generate"><text>生成数字分身</text><text class="spark">✦</text></button>
-  <button wx:else class="btn-primary" bindtap="goIsland"><text>生成数字分身</text><text class="spark">✦</text></button>
+  <button wx:else class="btn-primary" bindtap="goIsland"><text>进入宠物岛</text><text class="spark">✦</text></button>
   <view class="foot-tip"><text class="tip-lock">▣</text> 我们将严格保护宠物信息，仅用于生成数字分身</view>
 </view>

@@ -1,11 +1,14 @@
 // pages/scene/scene.js —— 区域场景：Pet Agent 自主探索，真实遇见其他用户的宠物并沉淀关系
 const service = require('../../services/cloud.js')
 const constants = require('../../utils/constants.js')
+const cachedPet = service.getCachedPet()
 
 Page({
   data: {
     navBarHeight: 0,
-    pet: null,
+    pet: cachedPet,
+    loading: !cachedPet,
+    loadError: '',
     areaKey: 'town',
     areaName: '宠物镇',
     weather: '',
@@ -25,26 +28,31 @@ Page({
   },
 
   async refresh() {
+    this.setData({ loading: !this.data.pet, loadError: '' })
     try {
       const ownPet = await service.getMyPet()
       if (!ownPet) {
-        wx.showToast({ title: '请先创建宠物档案', icon: 'none' })
+        this.setData({ pet: null, loading: false })
         return
       }
+      this.setData({ pet: ownPet, loading: false })
       const result = await service.enterScene(ownPet.petId, this.data.areaKey)
       const pet = result.pet
       if (!pet) {
-        wx.showToast({ title: '请先创建宠物档案', icon: 'none' })
+        this.setData({ loadError: '场景动态暂未连接，已保留宠物状态' })
         return
       }
 
       const meetPets = (result.meetPets || []).map(item => Object.assign({ relation: '岛上邻居', intimacy: 0 }, item))
       const events = result.events || []
 
-      this.setData({ pet, meetPets, events })
+      this.setData({ pet, meetPets, events, loading: false })
     } catch (e) {
-      wx.showToast({ title: e.message || '加载失败', icon: 'none' })
       if (e.code === 'AREA_LOCKED') setTimeout(() => wx.navigateBack(), 800)
+      else this.setData({
+        loading: false,
+        loadError: this.data.pet ? '场景动态暂未连接，已保留宠物状态' : (e.message || '加载失败')
+      })
     }
   },
 
@@ -57,10 +65,22 @@ Page({
     }
   },
 
+  continueWatching() {
+    if (this.data.eventIndex < this.data.events.length - 1) {
+      this.nextEvent()
+      return
+    }
+    this.setData({ eventIndex: 0 })
+    this.refresh()
+  },
+
   goChallenge() {
     wx.navigateTo({ url: '/pages/challenge/challenge' })
   },
   goFriends() {
     wx.navigateTo({ url: '/pages/friends/friends' })
+  },
+  goCreate() {
+    wx.navigateTo({ url: '/pages/create/create' })
   }
 })

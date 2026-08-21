@@ -1,4 +1,4 @@
-<view class="profile">
+<scroll-view class="profile" type="list" scroll-y enhanced show-scrollbar="{{false}}">
   <navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
   <view class="bg"></view>
   <view class="bg-fade"></view>
@@ -12,8 +12,13 @@
     <view class="sub">每一段成长，都是独一无二的奇迹</view>
   </view>
 
+  <view wx:if="{{loading && !pet}}" class="no-pet card">
+    <image class="np-art" src="/assets/illustrations/cyber-cat.png" mode="aspectFit"></image>
+    <view class="np-title">正在读取数字生命档案</view>
+  </view>
+
   <!-- 未创建宠物 -->
-  <view wx:if="{{!pet}}" class="no-pet card">
+  <view wx:elif="{{!pet}}" class="no-pet card">
     <image class="np-art" src="/assets/illustrations/cyber-cat.png" mode="aspectFit"></image>
     <view class="np-title">还没有宠物上岛</view>
     <button class="btn-primary" style="margin-top:32rpx;" bindtap="goCreate">创建数字分身</button>
@@ -32,7 +37,7 @@
         <view class="idv large">{{pet.digitalLifeDays}} <text class="day">天</text></view>
       </view>
     </view>
-    <button wx:if="{{!pet.digitalAvatar}}" class="avatar-retry" loading="{{generatingAvatar}}" bindtap="regenerateAvatar">生成专属 AI 数字分身</button>
+    <button wx:if="{{!pet.digitalAvatarFileID}}" class="avatar-retry" loading="{{generatingAvatar}}" bindtap="regenerateAvatar">生成专属 AI 数字分身</button>
   </view>
 
   <view wx:if="{{pet}}" class="privacy-setting card">
@@ -69,7 +74,7 @@
       <view wx:for="{{traits}}" wx:key="key" class="trait-row">
         <view class="tr-name">{{item.label}}</view>
         <view class="tr-bar">
-          <view class="tr-fill" style="width:{{item.value}}%"></view>
+          <view class="tr-fill" style="{{item.barStyle}}"></view>
         </view>
         <view class="tr-val">{{item.value}}</view>
       </view>
@@ -86,7 +91,7 @@
       <view wx:for="{{explore}}" wx:key="name" class="exp-row">
         <view class="exp-name">{{item.name}}</view>
         <view class="exp-bar">
-          <view class="exp-fill" style="width:{{item.percent}}%"></view>
+          <view class="exp-fill" style="{{item.barStyle}}"></view>
         </view>
         <view class="exp-val">{{item.percent}}%</view>
       </view>
@@ -113,4 +118,4 @@
   </view>
 
   <view class="tab-safe"></view>
-</view>
+</scroll-view>

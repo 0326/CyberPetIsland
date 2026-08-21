@@ -19,6 +19,7 @@ Page({
     speciesEmoji: constants.speciesEmoji,
     analyzing: false,
     analyzingProgress: 0,
+    progressStyle: 'width:0%;',
     stepText: '',
     // 云函数 AI 识别结果 {behavior, confidence, skillKey}
     aiResult: null,
@@ -94,9 +95,10 @@ Page({
       wx.showToast({ title: '请先创建宠物档案', icon: 'none' })
       return
     }
-    this.setData({ analyzing: true, analyzingProgress: 0, stepText: '上传到云存储', aiResult: null, manualMode: false, manualSkillKey: '', resultSkill: null })
+    this.setData({ analyzing: true, analyzingProgress: 0, progressStyle: 'width:0%;', stepText: '上传到云存储', aiResult: null, manualMode: false, manualSkillKey: '', resultSkill: null })
     const timer = setInterval(() => {
-      this.setData({ analyzingProgress: Math.min(95, this.data.analyzingProgress + 5) })
+      const next = Math.min(95, this.data.analyzingProgress + 5)
+      this.setData({ analyzingProgress: next, progressStyle: `width:${next}%;` })
     }, 150)
 
     try {
@@ -111,7 +113,7 @@ Page({
       if (needsThumb && !thumbFileID) thumbFileID = await service.uploadMedia(this.data.thumbPath, 'syncs')
       this._uploaded = { mediaFileID, thumbFileID }
 
-      this.setData({ stepText: 'AI 正在识别宠物行为', analyzingProgress: 70 })
+      this.setData({ stepText: 'AI 正在识别宠物行为', analyzingProgress: 70, progressStyle: 'width:70%;' })
       const res = await service.analyzeBehavior({
         mediaFileID,
         petId: this.data.pet.petId,
@@ -127,13 +129,14 @@ Page({
     } catch (e) {
       clearInterval(timer)
       this.setData({ analyzing: false })
-      if (/^AI_|RATE_LIMITED/.test(e.code || '')) {
+      // 媒体已上传后，识别模型或其临时集合异常都只降级为主人确认，不阻断同步。
+      if (this._uploaded && this._uploaded.mediaFileID) {
         wx.showModal({
           title: 'AI 识别暂不可用',
           content: '媒体已经安全上传。请由主人明确选择这次现实行为，再完成同步。',
           showCancel: false
         })
-        this.setData({ manualMode: true })
+        this.setData({ manualMode: true, aiResult: null, resultSkill: null })
       } else {
         wx.showToast({ title: (e.message || e.errMsg || '分析失败').slice(0, 40), icon: 'none' })
       }

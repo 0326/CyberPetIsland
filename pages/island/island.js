@@ -9,16 +9,57 @@ const OTHER_SPOTS = [
   { left: 76, top: 68 }
 ]
 
+const cachedPet = service.getCachedPet()
+
+function areaView(area) {
+  const pinClass = !area.unlocked
+    ? 'cloud-pin'
+    : area.key === 'town' ? 'town-pin'
+      : area.key === 'grass' ? 'grass-pin'
+        : area.key === 'bay' ? 'bay-pin' : ''
+  return Object.assign({}, area, {
+    pinClass,
+    areaClass: area.key === 'town' ? 'center-pin' : '',
+    pinStyle: `left:${area.pos.left}%;top:${area.pos.top}%;`
+  })
+}
+
+function islandView(pet, overview) {
+  const areas = constants.exploreAreas(pet && pet.skills).map(areaView)
+  const currentArea = pet ? domain.pickCurrentArea(areas, pet.currentAreaKey) : null
+  const others = overview && overview.otherPets || []
+  const friends = overview && overview.friends || []
+  return {
+    pet: pet || null,
+    areas,
+    currentArea,
+    petStyle: currentArea ? `left:${currentArea.pos.left + 2}%;top:${currentArea.pos.top - 10}%;` : '',
+    otherPets: others.map((item, index) => {
+      const spot = OTHER_SPOTS[index % OTHER_SPOTS.length]
+      return {
+        name: item.name,
+        avatar: item.avatar || '',
+        emoji: constants.speciesEmoji[item.species] || '🐾',
+        spotStyle: `left:${spot.left}%;top:${spot.top}%;`
+      }
+    }),
+    inviter: friends.length ? {
+      name: friends[0].friendPetName,
+      avatar: friends[0].friendAvatar,
+      area: friends[0].lastArea || '宠物镇',
+      relation: friends[0].relation
+    } : null
+  }
+}
+
 Page({
-  data: {
+  data: Object.assign({
     navBarHeight: 0,
-    pet: null,
-    areas: [],
-    currentArea: null,
-    otherPets: [],
-    inviter: null,
-    speciesEmoji: constants.speciesEmoji
-  },
+    loading: !cachedPet,
+    loadError: '',
+    speciesEmoji: constants.speciesEmoji,
+    petStyle: ''
+  }, islandView(cachedPet, null)),
 
   onLoad() {
     this.setData({ navBarHeight: getApp().globalData.navBarHeight })
@@ -29,46 +70,23 @@ Page({
   },
 
   async refresh() {
+    this.setData({ loading: !this.data.pet, loadError: '' })
     try {
       const overview = await service.getIslandOverview()
       const pet = overview.pet
       if (!pet) {
-        this.setData({ pet: null, areas: constants.exploreAreas([]), currentArea: null, otherPets: [], inviter: null })
+        this.setData(Object.assign(islandView(null, null), { loading: false }))
         return
       }
-      const areas = constants.exploreAreas(pet.skills)
-      // 我的宠物所在区域：最近解锁的能力区域，否则宠物镇
-      const current = domain.pickCurrentArea(areas, pet.currentAreaKey)
-
-      // 地图上的其他宠物（其他真实用户的数字宠物）
-      let otherPets = []
-      try {
-        const others = overview.otherPets || []
-        otherPets = others.map((o, i) => ({
-          name: o.name,
-          avatar: o.avatar || '',
-          emoji: constants.speciesEmoji[o.species] || '🐾',
-          spot: OTHER_SPOTS[i % OTHER_SPOTS.length]
-        }))
-      } catch (e) { /* 无其他宠物数据 */ }
-
-      // 邀请条：来自关系最深的宠友
-      let inviter = null
-      try {
-        const friends = overview.friends || []
-        if (friends.length) {
-          inviter = {
-            name: friends[0].friendPetName,
-            avatar: friends[0].friendAvatar,
-            area: friends[0].lastArea || '宠物镇',
-            relation: friends[0].relation
-          }
-        }
-      } catch (e) { /* 无好友数据 */ }
-
-      this.setData({ pet, areas, currentArea: current, otherPets, inviter })
+      this.setData(Object.assign(islandView(pet, overview), { loading: false }))
     } catch (e) {
-      wx.showToast({ title: e.message || '加载失败', icon: 'none' })
+      // 岛屿社交接口不可用时仍展示自己的宠物和基础地图。
+      const pet = await service.getMyPet().catch(() => this.data.pet)
+      this.setData(Object.assign(islandView(pet, null), {
+        loading: false,
+        loadError: pet ? '岛屿动态暂未连接，已展示基础地图' : ''
+      }))
+      if (!pet) wx.showToast({ title: e.message || '加载失败', icon: 'none' })
     }
   },
 

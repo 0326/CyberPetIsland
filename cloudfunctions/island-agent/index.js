@@ -88,6 +88,11 @@ function buildFallbackStory(pet, events) {
     quote: items.length ? `${items[0].title}，是我今天最想记住的事。` : '今天也在岛上认真生活。'
   }
 }
+
+function appendAgentEvent(eventDocId, data) {
+  return db.collection('agent_events').doc(eventDocId).set({ data })
+}
+
 async function commitSync(openid, event) {
   const input = application.normalizeCommitInput(event)
   if (!input.mediaFileID || !input.mediaFileID.includes(`/users/${openid}/`)) throw error('MEDIA_NOT_OWNED')
@@ -150,24 +155,29 @@ async function commitSync(openid, event) {
       createdAt: timestamp
     }
     await transaction.collection('syncs').doc(syncId).set({ data: sync })
-    await transaction.collection('agent_events').doc(eventDocId).set({
-      data: {
-        _openid: openid,
-        eventId: input.eventId,
-        petId: pet.petId,
-        type: 'reality-sync',
-        areaKey: currentAreaKey,
-        areaName,
-        time: formatTime(timestamp),
-        title: skillKey ? `解锁「${SKILL_NAMES[skillKey]}」` : `记录「${behavior}」`,
-        desc: skillKey ? `${pet.name}把现实中的${behavior}带到了${areaName}。` : `${pet.name}新增了一段现实生活记忆。`,
-        tag: skillKey ? `新能力 · ${SKILL_NAMES[skillKey]} Lv.${skill.level}` : '现实记忆 +1',
-        createdAt: timestamp
-      }
-    })
-    return { duplicate: false, sync, pet: Object.assign({}, progression.pet, { _id: pet._id, currentAreaKey, status }) }
+    const agentEvent = {
+      _openid: openid,
+      eventId: input.eventId,
+      petId: pet.petId,
+      type: 'reality-sync',
+      areaKey: currentAreaKey,
+      areaName,
+      time: formatTime(timestamp),
+      title: skillKey ? `解锁「${SKILL_NAMES[skillKey]}」` : `记录「${behavior}」`,
+      desc: skillKey ? `${pet.name}把现实中的${behavior}带到了${areaName}。` : `${pet.name}新增了一段现实生活记忆。`,
+      tag: skillKey ? `新能力 · ${SKILL_NAMES[skillKey]} Lv.${skill.level}` : '现实记忆 +1',
+      createdAt: timestamp
+    }
+    return { duplicate: false, sync, agentEvent, pet: Object.assign({}, progression.pet, { _id: pet._id, currentAreaKey, status }) }
   })
   const payload = transactionResult.result || transactionResult
+  if (!payload.duplicate && payload.agentEvent) {
+    await appendAgentEvent(eventDocId, payload.agentEvent).catch(value => {
+      // 事件流是增强数据；不能让它回滚已经提交的现实同步和技能成长。
+      console.error('append agent event failed', { code: value.code, message: value.message })
+    })
+    delete payload.agentEvent
+  }
   if (payload.pet) payload.pet = cleanPet(payload.pet, Date.now())
   if (payload.sync) {
     payload.sync = Object.assign({}, payload.sync)
@@ -288,7 +298,6 @@ async function route(action, openid, event) {
   const timerEvent = event && (event.Type === 'Timer' || event.TriggerName === 'cyberpet-agent-tick')
   if (timerEvent || action === 'scheduledAgentTick') {
     if (openid) throw error('FORBIDDEN')
-    await setupCollections()
     const result = await db.collection('pets').orderBy('lastAgentAt', 'asc').limit(100).get()
     const pets = result.data || []
     let processed = 0
@@ -333,13 +342,6 @@ async function route(action, openid, event) {
   throw error('UNKNOWN_ACTION')
 }
 
-async function setupCollections() {
-  for (const name of ['pets', 'syncs', 'stories', 'friends', 'agent_events', 'analyses', 'ai_usage']) {
-    try { await db.createCollection(name) } catch (value) { if (!isNotFound(value) && !/already exists|DATABASE_COLLECTION_EXIST|集合已存在|-502002/i.test(`${value && value.code || ''} ${value && value.message || ''}`)) throw value }
-  }
-  return true
-}
-
 exports.main = async event => {
   try {
     const wxContext = cloud.getWXContext()
@@ -351,5 +353,4 @@ exports.main = async event => {
   }
 }
 
-exports._test = { route, runAgentForPet, commitSync, setupCollections }
-
+exports._test = { route, runAgentForPet, commitSync }

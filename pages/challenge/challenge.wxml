@@ -8,11 +8,16 @@
   </view>
   <view class="sub">现实世界里，好奇心需要一次真实的尝试</view>
 
+  <view wx:if="{{loading && !pet}}" class="no-pet card">
+    <view class="np-title">正在读取现实挑战…</view>
+  </view>
+
   <!-- 未创建宠物 -->
-  <view wx:if="{{!pet}}" class="no-pet card">
+  <view wx:elif="{{!pet}}" class="no-pet card">
     <image class="np-art" src="/assets/illustrations/cyber-cat.png" mode="aspectFit"></image>
     <view class="np-title">还没有宠物上岛</view>
   </view>
+  <view wx:if="{{loadError && pet}}" class="challenge-warning">{{loadError}}</view>
 
   <!-- 全部解锁 -->
   <view wx:if="{{pet && !skill}}" class="all-done card">

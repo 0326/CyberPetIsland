@@ -8,11 +8,13 @@
 .hero-spark { position: absolute; top: 0; right: 0; font-size: 36rpx; }
 
 .tabs {
-  display: grid; grid-template-columns: repeat(3, 1fr);
+  display: flex;
   gap: 18rpx;
   margin-top: 24rpx;
 }
 .tab {
+  min-width: 0;
+  flex: 1;
   background: #fff;
   border-radius: 24rpx;
   padding: 28rpx 0;
@@ -140,11 +142,13 @@
 
 /* 手动选择行为 */
 .manual-list {
-  display: grid; grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 16rpx;
   margin-top: 24rpx;
 }
 .manual-item {
+  width: 48%;
   background: #fff;
   border: 2rpx solid #E6ECFB;
   border-radius: 20rpx;

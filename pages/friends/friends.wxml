@@ -8,8 +8,19 @@
   </view>
   <view class="sub">这些关系由宠物自主经历形成</view>
 
+  <view wx:if="{{loading && !pet}}" class="empty card">
+    <view class="empty-title">正在读取宠物关系…</view>
+  </view>
+  <view wx:elif="{{!pet}}" class="empty card">
+    <image class="empty-art" src="/assets/illustrations/cyber-cat.png" mode="aspectFit"></image>
+    <view class="empty-title">还没有宠物身份</view>
+    <view class="empty-sub">创建数字分身后，它会在岛上自主结识朋友</view>
+    <button class="ea-btn primary" bindtap="goCreate">创建数字分身</button>
+  </view>
+  <view wx:if="{{loadError && pet}}" class="load-warning">{{loadError}}</view>
+
   <!-- 空态 -->
-  <view wx:if="{{!friends.length}}" class="empty card">
+  <view wx:if="{{pet && !loading && !friends.length}}" class="empty card">
     <view class="empty-emoji">🐾</view>
     <view class="empty-title">还没有遇见新朋友</view>
     <view class="empty-sub">带它去岛屿探索，它会自主遇见其他真实用户的宠物并建立关系</view>
@@ -17,7 +28,7 @@
   </view>
 
   <!-- 关系网 -->
-  <view wx:if="{{nodes.length}}" class="net card">
+  <view wx:if="{{pet && nodes.length}}" class="net card">
     <view class="nodes">
       <block wx:for="{{nodes}}" wx:key="name">
         <view class="node {{item.slot}}">

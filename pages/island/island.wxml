@@ -20,12 +20,12 @@
     <!-- 区域标签（解锁状态来自云端技能数据） -->
     <block wx:for="{{areas}}" wx:key="key">
       <view
-        class="area-pin {{item.key==='town'?'center-pin':''}}"
-        style="left:{{item.pos.left}}%;top:{{item.pos.top}}%;"
+        class="area-pin {{item.areaClass}}"
+        style="{{item.pinStyle}}"
         data-key="{{item.key}}"
         bindtap="tapArea"
       >
-        <view class="pin {{item.unlocked?(item.key==='town'?'town-pin':item.key==='grass'?'grass-pin':item.key==='bay'?'bay-pin':''):'cloud-pin'}}">
+        <view class="pin {{item.pinClass}}">
           <text class="paw">{{item.unlocked?item.emoji:'🔒'}}</text>
           <text class="pname">{{item.name}}</text>
           <text wx:if="{{!item.unlocked}}" class="psub">未解锁</text>
@@ -34,7 +34,7 @@
     </block>
 
     <!-- 我的宠物（位置由其当前能力决定） -->
-    <view wx:if="{{pet && currentArea}}" class="pet-tile" style="left:{{currentArea.pos.left + 2}}%;top:{{currentArea.pos.top - 10}}%;">
+    <view wx:if="{{pet && currentArea}}" class="pet-tile" style="{{petStyle}}">
       <view class="pet-circle">
         <image class="pet-circle-img" src="{{pet.digitalAvatar || pet.avatar || '/assets/illustrations/cyber-cat.png'}}" mode="aspectFill"></image>
       </view>
@@ -43,7 +43,7 @@
 
     <!-- 其他真实用户的宠物 -->
     <block wx:for="{{otherPets}}" wx:key="name">
-      <view class="pet-tile other" style="left:{{item.spot.left}}%;top:{{item.spot.top}}%;">
+      <view class="pet-tile other" style="{{item.spotStyle}}">
         <view class="pet-circle alt">
           <block wx:if="{{item.avatar}}">
             <image class="pet-circle-img" src="{{item.avatar}}" mode="aspectFill"></image>
@@ -69,7 +69,9 @@
     <button class="go-btn">去看看</button>
   </view>
 
-  <view wx:if="{{!pet}}" class="no-pet-tip">还没有宠物上岛，去首页创建数字分身吧</view>
+  <view wx:if="{{loading && !pet}}" class="no-pet-tip">正在连接宠物岛...</view>
+  <view wx:elif="{{!pet}}" class="no-pet-tip">还没有宠物上岛，去首页创建数字分身吧</view>
+  <view wx:if="{{loadError && pet}}" class="no-pet-tip">{{loadError}}</view>
 
   <view class="tab-safe"></view>
 </view>

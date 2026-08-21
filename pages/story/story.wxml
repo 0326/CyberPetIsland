@@ -1,4 +1,4 @@
-<view class="story">
+<scroll-view class="story" type="list" scroll-y enhanced show-scrollbar="{{false}}">
   <navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
   <view class="sky">
     <view class="star s1"></view>
@@ -24,11 +24,17 @@
     </view>
   </view>
 
+  <view wx:if="{{loading}}" class="empty card">
+    <image class="empty-art" src="/assets/illustrations/cyber-cat.png" mode="aspectFit"></image>
+    <view class="empty-title">正在整理今天的故事</view>
+    <view class="empty-sub">岛上的记忆马上就好</view>
+  </view>
+
   <!-- 空态：还没有故事 -->
-  <view wx:if="{{!story}}" class="empty card">
+  <view wx:elif="{{!story}}" class="empty card">
     <image class="empty-art" src="/assets/illustrations/cyber-cat.png" mode="aspectFit"></image>
     <view class="empty-title">今天还没有故事</view>
-    <view class="empty-sub">同步一次现实行为，或让宠物在岛上自主探索，故事就会在这里出现</view>
+    <view class="empty-sub">{{loadError || '同步一次现实行为，或让宠物在岛上自主探索，故事就会在这里出现'}}</view>
     <view class="empty-actions">
       <button class="ea-btn primary" bindtap="goSync">同步现实行为</button>
       <button class="ea-btn ghost" bindtap="goIsland">去岛上看看</button>
@@ -77,4 +83,4 @@
   </view>
 
   <view class="tab-safe"></view>
-</view>
+</scroll-view>

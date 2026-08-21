@@ -58,6 +58,31 @@ async function queryToday(collection, openid, limit) {
   return (result.data || []).map(cleanClientDocument)
 }
 
+function isMissingCollection(value) {
+  const source = `${value && value.code || ''} ${value && value.message || ''} ${value && value.errMsg || ''}`
+  return /COLLECTION.*(?:NOT|ALREADY)|collection.*(?:not found|does not exist)|-502005/i.test(source)
+}
+
+async function optionalCollection(collection, openid, limit) {
+  try {
+    return await queryToday(collection, openid, limit)
+  } catch (value) {
+    if (isMissingCollection(value)) return []
+    throw value
+  }
+}
+
+function syncAsStoryEvent(sync) {
+  const behavior = sync.behavior || '现实生活'
+  return {
+    time: formatTime(sync.createdAt),
+    title: `同步「${behavior}」`,
+    desc: `主人把${behavior}记录同步到了赛博宠物岛。`,
+    tag: sync.skillKey ? `现实能力 · ${sync.skillLevel || 1}` : '现实记忆 +1',
+    createdAt: sync.createdAt
+  }
+}
+
 async function reserveAIUsage(openid, action, timestamp) {
   const minute = Math.floor(timestamp / 60000)
   const id = docId('ai', `${openid}|${action}|${minute}`)
@@ -96,7 +121,11 @@ async function getTodayStory(openid, event) {
   if (!pet) throw error('PET_NOT_FOUND')
   const range = domain.dayRange(Date.now())
   const storyId = docId('story', `${openid}|${pet.petId}|${range.start}`)
-  const events = await queryToday('agent_events', openid, 12)
+  let events = await optionalCollection('agent_events', openid, 12)
+  if (!events.length) {
+    const syncs = await optionalCollection('syncs', openid, 12)
+    events = syncs.map(syncAsStoryEvent)
+  }
   const existing = await getDocument('stories', storyId)
   if (domain.isStoryFresh(existing, events)) return { ok: true, story: cleanClientDocument(existing) }
 

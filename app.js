@@ -1,5 +1,6 @@
 // app.js
 const domain = require('./utils/domain.js')
+const petSession = require('./utils/pet-session.js')
 
 App({
   globalData: {
@@ -15,15 +16,14 @@ App({
   },
 
   onLaunch() {
+    // 先恢复最近一次确认过的宠物，避免每个 Tab 在云请求返回前误显示“未创建”。
+    this.globalData.pet = petSession.read()
+
     // 云开发初始化（默认环境；如有多个环境请在云开发控制台确认默认环境）
     if (!wx.cloud) {
       console.error('基础库版本过低，请使用 2.2.3 或以上的基础库以使用云能力')
     } else {
       wx.cloud.init({ traceUser: true })
-      // 启动即检查服务端集合；身份只在云函数中通过 OPENID 获取，不返回客户端。
-      wx.cloud.callFunction({ name: 'pet-profile', data: { action: 'setup' } })
-        .then(() => {})
-        .catch(() => { /* 后续页面调用时会重试 */ })
     }
 
     try {

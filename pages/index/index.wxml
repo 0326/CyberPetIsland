@@ -3,7 +3,7 @@
 
 <navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
 
-<view wx:if="{{loading}}" class="loading-state" style="padding-top:{{navBarHeight + 80}}px;">
+<view wx:if="{{loading && !hasPet}}" class="loading-state" style="padding-top:{{navBarHeight + 80}}px;">
   <image class="loading-pet" src="/assets/illustrations/cyber-cat.png" mode="aspectFit"></image>
   <view class="loading-line wide"></view>
   <view class="loading-line"></view>
@@ -17,7 +17,7 @@
   <button class="btn-primary" style="margin:48rpx 80rpx 0;" bindtap="goCreate">去创建身份</button>
 </view>
 
-<view wx:if="{{hasPet}}" class="home">
+<scroll-view wx:if="{{hasPet}}" class="home" type="list" scroll-y enhanced show-scrollbar="{{false}}">
   <!-- 头部信息 -->
   <view class="home-hd" style="padding-top:{{navBarHeight + 24}}px;">
     <view class="hd-left">
@@ -151,4 +151,4 @@
   </view>
 
   <view class="tab-safe"></view>
-</view>
+</scroll-view>

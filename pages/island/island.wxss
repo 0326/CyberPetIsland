@@ -22,27 +22,27 @@
 .s1 { top: 5%; left: 60%; }
 .s2 { top: 12%; left: 38%; width: 6rpx; height: 6rpx; }
 
-.hd { text-align: center; padding: 0 32rpx; }
+.hd { position: relative; z-index: 4; text-align: center; padding: 0 32rpx; }
 .title {
   font-size: 56rpx;
   font-weight: 800;
-  color: #1A2244;
-  text-shadow: 0 6rpx 20rpx rgba(255,255,255,0.55);
+  color: #fff;
+  text-shadow: 4rpx 5rpx 0 rgba(20, 91, 225, 0.7), 0 8rpx 24rpx rgba(7, 43, 122, 0.28);
 }
 .subtitle {
   margin-top: 8rpx;
   font-size: 24rpx;
-  color: rgba(26, 34, 68, 0.7);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .map {
   position: relative;
-  margin: 24rpx 32rpx 0;
-  height: 720rpx;
-  border-radius: 36rpx;
+  margin: 18rpx 0 0;
+  height: 1000rpx;
+  border-radius: 0;
   background: #76c8ef;
   overflow: hidden;
-  box-shadow: 0 16rpx 40rpx rgba(28,43,95,0.18);
+  box-shadow: none;
 }
 .map-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,61,155,0.05), rgba(15,31,86,0.14)); }
@@ -180,8 +180,13 @@
 }
 
 .invite {
+  position: absolute;
+  z-index: 9;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: calc(150rpx + env(safe-area-inset-bottom));
   display: flex; align-items: center;
-  margin: 24rpx 32rpx 0;
+  margin: 0;
   background: #fff;
   border-radius: 28rpx;
   padding: 20rpx 28rpx;
@@ -198,7 +203,15 @@
 .invite-avatar-img { width: 100%; height: 100%; }
 
 .no-pet-tip {
-  margin: 24rpx 48rpx 0;
+  position: absolute;
+  z-index: 9;
+  left: 48rpx;
+  right: 48rpx;
+  bottom: calc(150rpx + env(safe-area-inset-bottom));
+  margin: 0;
+  padding: 18rpx 24rpx;
+  border-radius: 22rpx;
+  background: rgba(255,255,255,0.88);
   text-align: center;
   color: rgba(26,34,68,0.6);
   font-size: 24rpx;

@@ -25,7 +25,7 @@
 
 ## 3. 数据库权限
 
-首次登录会由云函数创建这些集合：
+首次部署前，请在云开发控制台一次性创建这些集合；业务请求和定时任务不会在运行期建表：
 
 `pets`、`syncs`、`stories`、`friends`、`agent_events`、`analyses`、`ai_usage`
 

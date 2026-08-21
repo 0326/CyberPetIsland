@@ -48,7 +48,7 @@
       <text class="ai-spark">✨</text>
     </view>
     <view class="ai-progress">
-      <view class="ai-bar"><view class="ai-bar-fill" style="width:{{analyzingProgress}}%"></view></view>
+      <view class="ai-bar"><view class="ai-bar-fill" style="{{progressStyle}}"></view></view>
       <view class="ai-p">{{analyzingProgress}}%</view>
     </view>
   </view>

@@ -1,6 +1,12 @@
 'use strict'
 
-const CLOUD_FUNC = 'analyze-behavior'
+const CLOUD_FUNCTIONS = {
+  profile: 'pet-profile',
+  avatar: 'avatar-generation',
+  behavior: 'behavior-analysis',
+  island: 'island-agent',
+  story: 'story-service'
+}
 
 const ERROR_MESSAGES = {
   UNAUTHENTICATED: '用户身份校验失败，请重新进入小程序',
@@ -18,7 +24,11 @@ const ERROR_MESSAGES = {
   ANALYSIS_EXPIRED: '识别结果已过期，请重新分析',
   MANUAL_SKILL_REQUIRED: '请选择本次现实行为',
   RATE_LIMITED: '操作太频繁，请稍后再试',
-  AI_PARSE_FAILED: 'AI 暂时没有识别出来，请手动确认行为'
+  AI_PARSE_FAILED: 'AI 暂时没有识别出来，请手动确认行为',
+  MEDIA_UNAVAILABLE: '宠物照片暂时无法读取，请稍后重试',
+  AVATAR_GENERATION_FAILED: '数字形象生成失败，档案已保留，可稍后重试',
+  AVATAR_DOWNLOAD_FAILED: '数字形象生成结果暂时无法保存，可稍后重试',
+  UNKNOWN_ACTION: '云服务操作无效，请重新进入小程序'
 }
 
 function serviceError(result) {
@@ -30,19 +40,55 @@ function serviceError(result) {
 
 function friendlyError(value) {
   if (value && value.code) return value
+  if (value && value.isTimeout) return value
   const message = value && (value.errMsg || value.message) || ''
   if (/not found|no such function|FUNCTION_NOT_FOUND/i.test(message)) {
-    return new Error('云函数未部署：请上传并部署 cloudfunctions/analyze-behavior（云端安装依赖）')
+    return new Error('云函数未部署：请上传并部署对应业务云函数（云端安装依赖）')
   }
   if (/invalid.*env|env.*invalid/i.test(message)) return new Error('云环境无效，请先开通并选择云开发环境')
   return new Error(message ? `云服务暂不可用：${message}` : '云服务暂不可用，请稍后重试')
 }
 
-function callCloud(action, data) {
-  return wx.cloud.callFunction({
-    name: CLOUD_FUNC,
-    data: Object.assign({ action }, data || {})
-  }).then(response => {
+function functionForAction(action) {
+  if (action === 'generateAvatar') return CLOUD_FUNCTIONS.avatar
+  if (action === 'analyze') return CLOUD_FUNCTIONS.behavior
+  if (['commitSync', 'getRecentSyncs', 'getFriends', 'getIslandOverview', 'enterScene', 'runAgentTick'].includes(action)) return CLOUD_FUNCTIONS.island
+  if (action === 'getTodayStory') return CLOUD_FUNCTIONS.story
+  return CLOUD_FUNCTIONS.profile
+}
+
+// 客户端等待上限（毫秒）：云函数可能仍在云端继续执行，但页面绝不无限等待。
+const DEFAULT_TIMEOUT = 15000
+const REQUEST_TIMEOUTS = {
+  generateAvatar: 60000
+}
+
+function withTimeout(task, timeout, message) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      const value = new Error(message)
+      value.isTimeout = true
+      reject(value)
+    }, timeout)
+    task.then(value => {
+      clearTimeout(timer)
+      resolve(value)
+    }, value => {
+      clearTimeout(timer)
+      reject(value)
+    })
+  })
+}
+
+function callCloud(action, data, functionName) {
+  return withTimeout(
+    wx.cloud.callFunction({
+      name: functionName || functionForAction(action),
+      data: Object.assign({ action }, data || {})
+    }),
+    REQUEST_TIMEOUTS[action] || DEFAULT_TIMEOUT,
+    '云服务响应超时，请稍后重试'
+  ).then(response => {
     const result = response && response.result
     if (!result || result.ok !== true) throw serviceError(result)
     return result
@@ -54,7 +100,7 @@ function callCloud(action, data) {
 let readyPromise = null
 function ensureReady() {
   if (!readyPromise) {
-    readyPromise = callCloud('setup').catch(value => {
+    readyPromise = callCloud('setup', null, CLOUD_FUNCTIONS.profile).catch(value => {
       readyPromise = null
       throw value
     })
@@ -68,22 +114,26 @@ function extensionOf(filePath) {
 }
 
 async function uploadMedia(filePath, folder) {
-  const prepared = await callCloud('prepareUpload', { folder, extension: extensionOf(filePath) })
-  const result = await wx.cloud.uploadFile({ cloudPath: prepared.cloudPath, filePath })
+  const prepared = await callCloud('prepareUpload', { folder, extension: extensionOf(filePath) }, CLOUD_FUNCTIONS.profile)
+  const result = await withTimeout(
+    wx.cloud.uploadFile({ cloudPath: prepared.cloudPath, filePath }),
+    120000,
+    '媒体上传超时，请检查网络后重试'
+  )
   return result.fileID
 }
 
 function deleteMedia(fileIDs) {
   const list = (fileIDs || []).filter(Boolean)
   if (!list.length) return Promise.resolve({ ok: true, deleted: 0 })
-  return callCloud('deleteMedia', { fileIDs: list }).catch(() => ({ ok: false, deleted: 0 }))
+  return callCloud('deleteMedia', { fileIDs: list }, CLOUD_FUNCTIONS.profile).catch(() => ({ ok: false, deleted: 0 }))
 }
 
 async function resolveFileURLs(fileIDs) {
   const unique = [...new Set((fileIDs || []).filter(value => typeof value === 'string' && value.startsWith('cloud://')))]
   if (!unique.length) return {}
   try {
-    const response = await wx.cloud.getTempFileURL({ fileList: unique })
+    const response = await withTimeout(wx.cloud.getTempFileURL({ fileList: unique }), 10000, '获取临时链接超时')
     return (response.fileList || []).reduce((map, item) => {
       if (item.status === 0 && item.tempFileURL) map[item.fileID] = item.tempFileURL
       return map
@@ -117,7 +167,7 @@ async function decorateSyncs(syncs) {
 
 async function getMyPet() {
   await ensureReady()
-  const result = await callCloud('getMyPet')
+  const result = await callCloud('getMyPet', null, CLOUD_FUNCTIONS.profile)
   const pet = await decoratePet(result.pet)
   getApp().globalData.pet = pet
   return pet
@@ -135,47 +185,58 @@ async function createPet(info) {
     delete payload.status
     delete payload.memories
     delete payload.digitalLifeDays
-    const result = await callCloud('createPet', payload)
+    const result = await callCloud('createPet', payload, CLOUD_FUNCTIONS.profile)
     const pet = await decoratePet(result.pet)
     getApp().globalData.pet = pet
     return pet
   } catch (value) {
+    // 云函数可能已经写入 pets，但响应在网络超时后才丢失；先用上传文件反查，避免删除仍被档案引用的照片。
+    try {
+      const recovered = await getMyPet()
+      const matchesRequest = recovered && recovered.name === info.name && recovered.species === info.species
+        && (recovered.photoFileIDs || []).some(fileID => uploaded.includes(fileID))
+      if (matchesRequest) return recovered
+    } catch (recoveryError) {
+      // 保留原始错误，下面继续清理本次未被 pets 引用的上传文件。
+    }
     await deleteMedia(uploaded)
     throw value
   }
 }
 
 async function updatePetVisibility(petId, publicProfile) {
-  const result = await callCloud('updatePetVisibility', { petId, publicProfile: publicProfile === true })
+  const result = await callCloud('updatePetVisibility', { petId, publicProfile: publicProfile === true }, CLOUD_FUNCTIONS.profile)
   const pet = await decoratePet(result.pet)
   if (pet) getApp().globalData.pet = pet
   return pet
 }
 
 function analyzeBehavior(payload) {
-  return callCloud('analyze', payload)
+  return ensureReady().then(() => callCloud('analyze', payload, CLOUD_FUNCTIONS.behavior))
 }
 
 async function generateAvatar(petId) {
-  const result = await callCloud('generateAvatar', { petId })
+  await ensureReady()
+  const result = await callCloud('generateAvatar', { petId }, CLOUD_FUNCTIONS.avatar)
   const pet = await decoratePet(result.pet)
   if (pet) getApp().globalData.pet = pet
   return pet
 }
 
 async function commitSync(payload) {
-  const result = await callCloud('commitSync', payload)
+  await ensureReady()
+  const result = await callCloud('commitSync', payload, CLOUD_FUNCTIONS.island)
   const pet = await decoratePet(result.pet)
   if (pet) getApp().globalData.pet = pet
   return Object.assign({}, result, { pet })
 }
 
 function getRecentSyncs(limit) {
-  return callCloud('getRecentSyncs', { limit: limit || 3 }).then(result => decorateSyncs(result.syncs || []))
+  return ensureReady().then(() => callCloud('getRecentSyncs', { limit: limit || 3 }, CLOUD_FUNCTIONS.island)).then(result => decorateSyncs(result.syncs || []))
 }
 
 function getTodayStory(petId) {
-  return callCloud('getTodayStory', { petId }).then(result => result.story || null)
+  return ensureReady().then(() => callCloud('getTodayStory', { petId }, CLOUD_FUNCTIONS.story)).then(result => result.story || null)
 }
 
 function getMyStories(limit) {
@@ -186,7 +247,8 @@ function getMyStories(limit) {
 }
 
 async function getMyFriends() {
-  const result = await callCloud('getFriends')
+  await ensureReady()
+  const result = await callCloud('getFriends', null, CLOUD_FUNCTIONS.island)
   const friends = result.friends || []
   const urls = await resolveFileURLs(friends.map(item => item.friendAvatar))
   return friends.map(item => Object.assign({}, item, {
@@ -196,7 +258,8 @@ async function getMyFriends() {
 }
 
 async function getIslandOverview() {
-  const result = await callCloud('getIslandOverview')
+  await ensureReady()
+  const result = await callCloud('getIslandOverview', null, CLOUD_FUNCTIONS.island)
   const pet = await decoratePet(result.pet)
   const others = result.otherPets || []
   const friends = result.friends || []
@@ -215,11 +278,11 @@ async function getIslandOverview() {
 }
 
 function enterScene(petId, areaKey) {
-  return callCloud('enterScene', { petId, areaKey })
+  return ensureReady().then(() => callCloud('enterScene', { petId, areaKey }, CLOUD_FUNCTIONS.island))
 }
 
 function runAgentTick() {
-  return callCloud('runAgentTick')
+  return ensureReady().then(() => callCloud('runAgentTick', null, CLOUD_FUNCTIONS.island))
 }
 
 module.exports = {

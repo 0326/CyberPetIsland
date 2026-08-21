@@ -21,7 +21,7 @@ App({
     } else {
       wx.cloud.init({ traceUser: true })
       // 启动即检查服务端集合；身份只在云函数中通过 OPENID 获取，不返回客户端。
-      wx.cloud.callFunction({ name: 'analyze-behavior', data: { action: 'setup' } })
+      wx.cloud.callFunction({ name: 'pet-profile', data: { action: 'setup' } })
         .then(() => {})
         .catch(() => { /* 后续页面调用时会重试 */ })
     }

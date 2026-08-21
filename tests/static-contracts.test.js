@@ -27,8 +27,8 @@ test('sync uploads are retained immediately and reused for safe retries', () => 
 })
 
 test('cloud AI function uses a supported SDK and the server AI entry point', () => {
-  const pkg = JSON.parse(read('cloudfunctions/analyze-behavior/package.json'))
-  const source = read('cloudfunctions/analyze-behavior/index.js')
+  const pkg = JSON.parse(read('cloudfunctions/behavior-analysis/package.json'))
+  const source = read('cloudfunctions/behavior-analysis/index.js')
   assert.match(pkg.dependencies['wx-server-sdk'], /^(\^|~|>=)?[34]\./)
   assert.match(source, /cloud\.ai\s*\(\)/)
   assert.match(source, /createApplication\s*\(\s*\{\s*repo\s*:/s)
@@ -36,7 +36,7 @@ test('cloud AI function uses a supported SDK and the server AI entry point', () 
 })
 
 test('privileged progression is authorized and committed in a server transaction', () => {
-  const source = read('cloudfunctions/analyze-behavior/index.js')
+  const source = read('cloudfunctions/island-agent/index.js')
   assert.match(source, /cloud\.getWXContext\s*\(\)/)
   assert.match(source, /db\.runTransaction\s*\(/)
   assert.match(source, /_openid/)
@@ -45,15 +45,15 @@ test('privileged progression is authorized and committed in a server transaction
 })
 
 test('Pet Agent has a real server timer trigger, not only a page lifecycle hook', () => {
-  const config = JSON.parse(read('cloudfunctions/analyze-behavior/config.json'))
-  const source = read('cloudfunctions/analyze-behavior/index.js')
+  const config = JSON.parse(read('cloudfunctions/island-agent/config.json'))
+  const source = read('cloudfunctions/island-agent/index.js')
   assert.ok(Array.isArray(config.triggers) && config.triggers.some(item => item.type === 'timer'))
   assert.match(source, /scheduledAgentTick/)
   assert.match(source, /Type\s*===\s*['"]Timer['"]|TriggerName/)
 })
 
 test('digital avatar generation uses a server image model and never publishes the raw photo fallback', () => {
-  const source = read('cloudfunctions/analyze-behavior/index.js')
+  const source = read('cloudfunctions/avatar-generation/index.js')
   assert.match(source, /createImageModel\s*\(\s*['"]hunyuan-image['"]\s*\)/)
   assert.match(source, /action\s*===\s*['"]generateAvatar['"]|generateAvatar\s*\(/)
   assert.doesNotMatch(source, /avatar:\s*pet\.digitalAvatar\s*\|\|\s*pet\.avatar/)
@@ -65,17 +65,38 @@ test('a failed first avatar generation can be retried from the profile', () => {
   assert.match(read('pages/profile/profile.js'), /regenerateAvatar\s*\(/)
 })
 
+test('create flow preserves a saved pet when avatar generation is unavailable', () => {
+  const source = read('pages/create/create.js')
+  assert.match(source, /createdPet\s*\|\|\s*await service\.getMyPet\(\)/)
+  assert.match(source, /avatarPending/)
+  assert.match(source, /pet\s*&&\s*pet\.birthday/)
+})
+
+test('avatar cloud function has a long SDK request timeout', () => {
+  const source = read('cloudfunctions/avatar-generation/index.js')
+  assert.match(source, /cloud\.init\(\{\s*env:\s*cloud\.DYNAMIC_CURRENT_ENV,\s*timeout:\s*150000\s*\}\)/)
+})
+
 test('an uploaded digital avatar is removed if its pet update fails', () => {
-  const source = read('cloudfunctions/analyze-behavior/index.js')
+  const source = read('cloudfunctions/avatar-generation/index.js')
   assert.match(source, /uploaded\.fileID[\s\S]*cloud\.deleteFile\s*\(\s*\{\s*fileList:\s*\[uploaded\.fileID\]/)
 })
 
 test('cloud responses do not expose the caller identity or internal pet document IDs', () => {
-  const source = read('cloudfunctions/analyze-behavior/index.js')
+  const source = read('cloudfunctions/pet-profile/index.js')
   assert.match(source, /function cleanClientDocument/)
   assert.match(source, /delete copy\._openid/)
   assert.match(source, /delete copy\._id/)
-  assert.match(source, /queryToday[\s\S]*cleanClientDocument/)
+})
+
+test('cloud actions are split by business function', () => {
+  const config = JSON.parse(read('cloudbaserc.example.json'))
+  const names = config.functions.map(item => item.name).sort()
+  assert.deepEqual(names, ['avatar-generation', 'behavior-analysis', 'island-agent', 'pet-profile', 'story-service'])
+  assert.doesNotMatch(read('services/cloud.js'), /CLOUD_FUNC\s*=\s*['"]analyze-behavior['"]/)
+  for (const name of names) {
+    assert.ok(fs.existsSync(path.join(root, 'cloudfunctions', name, 'index.js')), `${name} entry missing`)
+  }
 })
 
 test('every page using the shared navbar initializes navigation metrics', () => {

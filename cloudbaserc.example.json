@@ -3,8 +3,38 @@
   "functionRoot": "./cloudfunctions",
   "functions": [
     {
-      "name": "analyze-behavior",
-      "dir": "analyze-behavior",
+      "name": "pet-profile",
+      "dir": "pet-profile",
+      "type": "Event",
+      "runtime": "Nodejs20.19",
+      "handler": "index.main",
+      "timeout": 30,
+      "memorySize": 256,
+      "installDependency": true
+    },
+    {
+      "name": "avatar-generation",
+      "dir": "avatar-generation",
+      "type": "Event",
+      "runtime": "Nodejs20.19",
+      "handler": "index.main",
+      "timeout": 180,
+      "memorySize": 512,
+      "installDependency": true
+    },
+    {
+      "name": "behavior-analysis",
+      "dir": "behavior-analysis",
+      "type": "Event",
+      "runtime": "Nodejs20.19",
+      "handler": "index.main",
+      "timeout": 180,
+      "memorySize": 512,
+      "installDependency": true
+    },
+    {
+      "name": "island-agent",
+      "dir": "island-agent",
       "type": "Event",
       "runtime": "Nodejs20.19",
       "handler": "index.main",
@@ -18,6 +48,16 @@
           "config": "0 0 */6 * * * *"
         }
       ]
+    },
+    {
+      "name": "story-service",
+      "dir": "story-service",
+      "type": "Event",
+      "runtime": "Nodejs20.19",
+      "handler": "index.main",
+      "timeout": 180,
+      "memorySize": 512,
+      "installDependency": true
     }
   ]
 }

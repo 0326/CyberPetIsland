@@ -1,0 +1,10 @@
+{
+  "name": "avatar-generation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CyberPetIsland 数字分身生成",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "^4.0.2"
+  }
+}

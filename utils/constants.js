@@ -20,6 +20,35 @@ const areaCatalog = [
 
 const speciesEmoji = { '猫': '🐱', '狗': '🐕', '兔': '🐇', '鸟': '🐦', '其他': '🐾' }
 
+// 创建档案时支持的物种与常用品种
+const speciesList = ['猫', '狗']
+const breedCatalog = {
+  '猫': [
+    '中华田园猫', '英国短毛猫', '蓝猫', '蓝白', '金渐层', '银渐层',
+    '美国短毛猫', '布偶猫', '暹罗猫', '加菲猫', '波斯猫', '缅因猫', '无毛猫', '其他'
+  ],
+  '狗': [
+    '中华田园犬', '金毛', '拉布拉多', '泰迪', '比熊', '柯基', '博美',
+    '柴犬', '边牧', '萨摩耶', '哈士奇', '阿拉斯加', '雪纳瑞', '法斗', '约克夏', '马尔济斯', '其他'
+  ]
+}
+
+// 由生日推算年龄描述：<1 岁按月，>=1 岁按“X 岁 Y 个月”
+function ageFromBirthday(birthday) {
+  if (typeof birthday !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(birthday)) return ''
+  const start = new Date(birthday.replace(/-/g, '/'))
+  const now = new Date()
+  if (isNaN(start.getTime()) || start > now) return ''
+  let months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth())
+  if (now.getDate() < start.getDate()) months -= 1
+  if (months < 0) months = 0
+  const years = Math.floor(months / 12)
+  const rest = months % 12
+  if (years <= 0) return rest <= 0 ? '刚出生' : `${rest} 个月`
+  if (rest === 0) return `${years} 岁`
+  return `${years} 岁 ${rest} 个月`
+}
+
 // 关系等级：由共同经历的亲密度决定
 function relationOf(intimacy) {
   if (intimacy <= 20) return '刚认识'
@@ -59,6 +88,9 @@ module.exports = {
   skillName,
   areaCatalog,
   speciesEmoji,
+  speciesList,
+  breedCatalog,
+  ageFromBirthday,
   relationOf,
   exploreAreas,
   areaOfSkill,

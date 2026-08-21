@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 
-const subjectPath = path.join(__dirname, '..', 'cloudfunctions', 'analyze-behavior', 'application.js')
+const subjectPath = path.join(__dirname, '..', 'cloudfunctions', 'pet-profile', 'application.js')
 const subject = fs.existsSync(subjectPath) ? require(subjectPath) : {}
 
 function makeApp(overrides) {

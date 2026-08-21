@@ -1,4 +1,4 @@
-// pages/index/index.js —— 我的宠物首页（数据来自云数据库）
+  // pages/index/index.js —— 我的宠物首页（数据来自云数据库）
 const service = require('../../services/cloud.js')
 const constants = require('../../utils/constants.js')
 const util = require('../../utils/util.js')
@@ -26,7 +26,7 @@ Page({
     try {
       const pet = await service.getMyPet()
       if (!pet) {
-        this.setData({ hasPet: false, pet: null, loading: false })
+        this.setData({ hasPet: false, pet: null, dynamicList: [] })
         return
       }
       // 今日动态来自 syncs 集合（真实同步记录）
@@ -40,10 +40,12 @@ Page({
           : '记忆 +1',
         thumb: s.thumbFileURL || ''
       }))
-      this.setData({ hasPet: true, pet, dynamicList, loading: false })
+      this.setData({ hasPet: true, pet, dynamicList })
     } catch (e) {
-      this.setData({ loading: false })
       wx.showToast({ title: e.message || '数据加载失败', icon: 'none' })
+    } finally {
+      // 无论成功失败，loading 必须结束，保证页面始终可交互
+      this.setData({ loading: false })
     }
   },
 

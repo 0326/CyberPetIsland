@@ -1,0 +1,10 @@
+{
+  "name": "island-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CyberPetIsland 岛屿同步、场景与 Agent",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "^4.0.2"
+  }
+}

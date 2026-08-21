@@ -1,0 +1,7 @@
+{
+  "timeout": 180,
+  "memorySize": 512,
+  "permissions": {
+    "openapi": []
+  }
+}

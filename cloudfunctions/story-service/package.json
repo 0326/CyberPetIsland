@@ -1,0 +1,10 @@
+{
+  "name": "story-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CyberPetIsland 今日故事服务",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "^4.0.2"
+  }
+}

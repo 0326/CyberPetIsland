@@ -1,0 +1,10 @@
+{
+  "name": "behavior-analysis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CyberPetIsland 现实媒体行为识别",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "^4.0.2"
+  }
+}

@@ -2,7 +2,7 @@
 
 const domain = require('./domain')
 
-const PET_SPECIES = new Set(['猫', '狗', '兔', '鸟', '其他'])
+const PET_SPECIES = new Set(['猫', '狗'])
 const SKILLS = Object.freeze([
   { key: 'run', name: '奔跑', level: 0, locked: true },
   { key: 'swim', name: '游泳', level: 0, locked: true },
@@ -66,13 +66,15 @@ function createApplication(dependencies) {
     if (photos.some(fileID => !ownsFile(openid, fileID))) throw codedError('MEDIA_NOT_OWNED')
     const createdAt = now()
     const personality = normalizePersonality(input.personality)
+    const birthdayRaw = text(input && input.birthday, 10)
+    const birthday = /^\d{4}-\d{2}-\d{2}$/.test(birthdayRaw) ? birthdayRaw : ''
     const doc = {
       _openid: openid,
       petId: domain.createPetId(openid, createdAt, entropy()),
       name,
       species,
       breed: text(input.breed, 30),
-      ageRange: text(input.ageRange, 20),
+      birthday,
       gender: text(input.gender, 10),
       photos,
       avatar: photos[0],
@@ -180,3 +182,4 @@ module.exports = {
   normalizePersonality,
   SKILLS
 }
+

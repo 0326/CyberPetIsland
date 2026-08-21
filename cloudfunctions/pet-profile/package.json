@@ -1,0 +1,10 @@
+{
+  "name": "pet-profile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CyberPetIsland 宠物档案与媒体入口",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "^4.0.2"
+  }
+}

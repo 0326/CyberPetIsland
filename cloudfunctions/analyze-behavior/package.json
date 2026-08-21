@@ -1,9 +1,0 @@
-{
-  "name": "analyze-behavior",
-  "version": "1.0.0",
-  "description": "AI 行为识别 / 今日故事生成 / 数据库集合初始化",
-  "main": "index.js",
-  "dependencies": {
-    "wx-server-sdk": "^4.0.2"
-  }
-}

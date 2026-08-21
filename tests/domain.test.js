@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 
-const subjectPath = path.join(__dirname, '..', 'cloudfunctions', 'analyze-behavior', 'domain.js')
+const subjectPath = path.join(__dirname, '..', 'cloudfunctions', 'behavior-analysis', 'domain.js')
 const domain = fs.existsSync(subjectPath) ? require(subjectPath) : {}
 
 test('parses JSON even when the model wraps it in a markdown fence', () => {

@@ -1,7 +1,6 @@
-<view class="intro" style="padding-top:{{navBarHeight + 80}}px;">
+<view class="intro" style="padding-top:{{navBarHeight + 34}}px;">
   <navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
 
-  <!-- 顶部星空 -->
   <view class="sky">
     <view class="star s1"></view>
     <view class="star s2"></view>
@@ -10,34 +9,40 @@
     <view class="star s5"></view>
   </view>
 
-  <!-- 品牌区 -->
   <view class="brand">
     <view class="brand-title">赛博宠物岛</view>
     <view class="brand-sub">让真实的它，在 AI 世界拥有另一种生活</view>
   </view>
 
-  <view class="hero-art-wrap">
-    <image class="hero-art" src="/assets/illustrations/reality-to-digital.jpg" mode="aspectFill"></image>
-    <view class="hero-shade"></view>
-    <view class="hero-label real-label">真实的它</view>
-    <view class="hero-flow">AI 映射</view>
-    <view class="hero-label digital-label">数字分身</view>
+  <view class="identity-stage">
+    <view class="identity-card real-card">
+      <view class="identity-photo">
+        <image class="identity-img" src="/assets/illustrations/pet-real-card.jpg" mode="aspectFill"></image>
+      </view>
+      <view class="identity-label">真实的它</view>
+    </view>
+    <view class="identity-connector"><view class="connector-arrow">›</view></view>
+    <view class="identity-card digital-card">
+      <view class="identity-photo">
+        <image class="identity-img" src="/assets/illustrations/pet-digital-card.jpg" mode="aspectFill"></image>
+      </view>
+      <view class="identity-label">AI 数字分身</view>
+    </view>
   </view>
 
-  <!-- 三特性 -->
   <view class="features">
     <view class="feature">
-      <view class="ficon">01</view>
+      <view class="feature-icon feature-icon-scan"><view class="scan-corner"></view></view>
       <view class="ft">真实宠物映射</view>
       <view class="fd">上传照片生成数字分身</view>
     </view>
     <view class="feature">
-      <view class="ficon">02</view>
+      <view class="feature-icon feature-icon-ai">AI</view>
       <view class="ft">AI 自主生活</view>
       <view class="fd">独立探索与成长</view>
     </view>
     <view class="feature">
-      <view class="ficon">03</view>
+      <view class="feature-icon feature-icon-social"><view class="social-dot"></view></view>
       <view class="ft">结识其他宠物</view>
       <view class="fd">互动玩耍交朋友</view>
     </view>
@@ -45,11 +50,10 @@
 
   <view class="spacer"></view>
 
-  <!-- CTA -->
   <view class="cta-wrap">
     <button class="btn-primary" bindtap="goCreate">
       <text>让我的宠物上岛</text>
-      <text class="arrow-r">›</text>
+      <text class="arrow-r">→</text>
     </button>
     <view class="privacy">
       <text class="lock">◈</text>
@@ -57,9 +61,5 @@
     </view>
   </view>
 
-  <!-- 海平面 -->
-  <view class="sea">
-    <view class="wave w1"></view>
-    <view class="wave w2"></view>
-  </view>
+  <view class="sea"></view>
 </view>

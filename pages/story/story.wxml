@@ -1,11 +1,11 @@
+<!-- 星空背景放 page 根级:Skyline 下 scroll-view 内的 absolute 元素会占布局空间 -->
+<view class="sky">
+  <view class="star s1"></view>
+  <view class="star s2"></view>
+  <view class="star s3"></view>
+</view>
+<navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
 <scroll-view class="story" type="list" scroll-y enhanced show-scrollbar="{{false}}">
-  <navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
-  <view class="sky">
-    <view class="star s1"></view>
-    <view class="star s2"></view>
-    <view class="star s3"></view>
-  </view>
-
   <view class="hd" style="padding-top:{{navBarHeight + 16}}px;">
     <view class="title">
       <block wx:if="{{pet}}">{{pet.name}}</block>

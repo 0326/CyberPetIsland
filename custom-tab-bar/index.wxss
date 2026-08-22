@@ -1,5 +1,7 @@
 .tab-bar {
-  position: fixed;
+  /* Skyline 要求:tabBar 根组件必须 absolute 定位 + pointer-events: auto,否则点击无效 */
+  position: absolute;
+  pointer-events: auto;
   left: 16rpx; right: 16rpx;
   /* 兜底：JS 未注入前按 env 计算，inline style 会覆盖为精确像素值 */
   bottom: calc(16rpx + env(safe-area-inset-bottom));

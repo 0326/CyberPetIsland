@@ -1,13 +1,14 @@
-<cover-view class="tab-bar" style="bottom:{{bottomPx}}px;" bindtap="switchTab">
-  <cover-view
+<view class="tab-bar" style="bottom:{{bottomPx}}px;">
+  <view
     wx:for="{{list}}"
     wx:key="pagePath"
     class="tab {{selected === index ? 'active' : ''}}"
     data-index="{{index}}"
     data-path="{{item.pagePath}}"
     bindtap="switchTab"
+    hover-class="none"
   >
-    <cover-image class="tab-icon" src="{{selected === index ? item.iconActive : item.icon}}"></cover-image>
-    <cover-view class="tab-text">{{item.text}}</cover-view>
-  </cover-view>
-</cover-view>
+    <image class="tab-icon" src="{{selected === index ? item.iconActive : item.icon}}"></image>
+    <view class="tab-text">{{item.text}}</view>
+  </view>
+</view>

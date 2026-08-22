@@ -14,14 +14,19 @@ Component({
   },
   lifetimes: {
     attached() {
-      const pages = getCurrentPages();
-      const url = pages.length ? '/' + pages[pages.length - 1].route : '/pages/index/index'
-      const idx = this.data.list.findIndex(t => t.pagePath === url)
-      if (idx >= 0) this.setData({ selected: idx })
       this.setData({ bottomPx: this.calcBottom() })
+      // Skyline 下 attached 时机早于页面入栈，延迟到页面就绪后再推断选中项
+      setTimeout(() => this.syncSelected(), 0)
     }
   },
   methods: {
+    // 根据当前页面栈顶推断选中 tab（切换到本页时刷新选中态）
+    syncSelected() {
+      const pages = getCurrentPages();
+      const url = pages.length ? '/' + pages[pages.length - 1].route : '/pages/index/index'
+      const idx = this.data.list.findIndex(t => t.pagePath === url)
+      if (idx >= 0 && idx !== this.data.selected) this.setData({ selected: idx })
+    },
     // 16rpx 基础间隙 + 底部安全区（避免与全面屏 Home Indicator 重叠）
     calcBottom() {
       try {

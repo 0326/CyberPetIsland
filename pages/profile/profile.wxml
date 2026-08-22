@@ -1,8 +1,8 @@
+<!-- 背景必须放 page 根级:Skyline 下 scroll-view 内的 absolute 元素会占布局空间,导致内容被推下半屏 -->
+<view class="bg"></view>
+<view class="bg-fade"></view>
+<navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
 <scroll-view class="profile" type="list" scroll-y enhanced show-scrollbar="{{false}}">
-  <navbar title="" transparent="{{true}}" show-back="{{false}}" icon-color="#fff"></navbar>
-  <view class="bg"></view>
-  <view class="bg-fade"></view>
-
   <view class="hd" style="padding-top:{{navBarHeight + 16}}px;">
     <view class="title">
       <block wx:if="{{pet}}">{{pet.name}}</block>
